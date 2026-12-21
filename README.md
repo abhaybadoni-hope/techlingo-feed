@@ -24,7 +24,18 @@ No install needed. Open `index.html` in a browser (double-click it).
 Every post has a video button.
 
 - If the post has a `video` field, **Watch video** plays it right in the feed. You can paste any YouTube link (`https://youtu.be/...`, `https://www.youtube.com/watch?v=...`) or just the 11-character id. The player uses `youtube-nocookie.com` and only loads when you press the button.
-- If it doesn't, **Find a video** opens a YouTube search for "<term> explained". New posts from the AI helper and the daily robot get this automatically.
+- If it doesn't, **Find a video** opens a YouTube search for "<term> explained".
+- When you look up a new term with the AI helper, or the daily robot adds one, `lib/find-video.js` asks YouTube for the best explainer and pins it, so new terms come with a real video too.
+
+### Free YouTube key (for automatic videos)
+
+Automatic videos use the YouTube Data API. It is free: each lookup uses 100 of the 10,000 free daily units, so about 100 lookups a day, and the site stops at 90. Without a key, or once the quota is used up, new terms just get the **Find a video** link. Nothing breaks and nothing is charged.
+
+1. Go to the Google Cloud console with the same Google account as your Gemini key, and pick the same project.
+2. Turn on **YouTube Data API v3** (APIs & Services → Library).
+3. Create an API key (APIs & Services → Credentials → Create credentials → API key). Restrict it to YouTube Data API v3. **Do not add billing.**
+4. Add it as `YOUTUBE_API_KEY` in Vercel (Settings → Environment Variables), then redeploy.
+5. Add the same key as a GitHub Actions secret named `YOUTUBE_API_KEY`, so the daily robot can use it.
 
 To pin a good video to a term: find it on YouTube, click **Share**, copy the link, and add `video: "<link>",` to that term's block in `posts.js`.
 
@@ -37,6 +48,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
 - `about.html`, `about.js` – the About / portfolio page
 - `theme.js` – the light/dark toggle shared by both pages
+- `lib/find-video.js` – finds a YouTube explainer for a new term (used by the AI helper and the daily robot)
 
 ## AI helper
 

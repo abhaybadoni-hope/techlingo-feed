@@ -175,6 +175,7 @@ function setUpVideo(node, post) {
   }
 
   label.textContent = "Watch video";
+  if (post.videoTitle) link.title = `${post.videoTitle}${post.videoChannel ? ` (${post.videoChannel})` : ""}`;
   link.href = `https://www.youtube.com/watch?v=${id}`;
   link.setAttribute("aria-label", `Watch a video about ${post.term}`);
   link.setAttribute("aria-expanded", "false");
