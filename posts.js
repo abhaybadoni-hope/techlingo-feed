@@ -955,7 +955,7 @@ const POSTS = [
       "SELECT term FROM posts WHERE tag = 'git' ORDER BY term;",
     video: "https://youtu.be/zsjvFFKOm3c",
     difficulty: "beginner",
-    aliases: ["SELECT", "relational database"],
+    aliases: ["SELECT", "relational database", "PostgreSQL", "Postgres", "MySQL", "SQLite"],
     related: ["join", "primary-key", "nosql"],
   },
   {

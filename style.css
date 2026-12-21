@@ -680,6 +680,35 @@ a { color: inherit; }
 .practice-done p { margin: 0 0 1rem; font-size: 1.05rem; }
 @media (hover: none) { .flashcard kbd { display: none; } }
 
+/* Job description decoder */
+.decoder { display: grid; gap: 1rem; }
+.decoder-result { display: grid; gap: 1rem; }
+.decoder-result:empty { display: none; }
+.decoder-form { margin-top: 0.75rem; }
+.decoder-form textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 0.95rem/1.45 var(--body);
+  resize: vertical;
+}
+.decoder-buttons { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 0.6rem; }
+.decoder-card {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.decoder-card h3 { margin: 0 0 0.5rem; font: 800 1.05rem/1.25 var(--display); }
+.decoder-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.decoder-tag { margin: 0.75rem 0 0.3rem; font-weight: 800; font-size: 0.88rem; color: var(--tag); }
+.decoder-note { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.decoder-unknown { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.decoder-unknown .rate-button { min-height: 2.5rem; flex: none; }
+
 .stage-head { margin: 0.6rem 0.25rem -0.4rem; font: 800 1rem/1.2 var(--display); color: var(--muted); }
 
 .footnote { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--muted); }

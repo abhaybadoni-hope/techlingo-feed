@@ -77,6 +77,10 @@ The **Compare** circle lists pairs people mix up (REST vs GraphQL, RAG vs fine-t
 ### Practice
 
 The **Practice** circle quizzes you with flashcards (term, then its meaning) or interview questions (question, then the answer). Pick any deck: all terms, saved terms, a topic or a career. After each card, say **Didn't know**, **Unsure** or **Knew it** (or press 1, 2, 3; Space shows the answer). Cards you know come back after longer gaps (1, 3, 7, 16, 35 days); missed ones come back in the same session. A flashcard you've known three times is marked learned automatically. Progress is stored in this browser under `lingo.cards`.
+
+### Decode a job
+
+The **Decode a job** circle takes a pasted job description and lists every Lingo term in it (by name, full form or alias, including plurals), grouped by topic, with how many you've learned and the three closest career paths. **Practise these** turns the found terms into a flashcard deck; **Save all** saves them. Acronyms Lingo doesn't know yet are listed with a one-tap **Explain with AI**. Everything runs in the browser; the text is never sent anywhere. Everyday words that are also term names (state, commit, release) only count as part of a longer phrase or when written in capitals.
 - A term that isn't listed there (a new AI answer or a daily term) joins the end of its topic's path automatically.
 
 ## Videos
@@ -112,6 +116,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `careers.js` – career paths: stages of existing term ids for each job
 - `compare.js` – side-by-side comparisons of two terms
 - `practice.js` – flashcards and interview practice with spaced repetition
+- `decoder.js` – the job description decoder
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
 - `about.html`, `about.js` – the About / portfolio page
 - `theme.js` – the light/dark toggle shared by both pages

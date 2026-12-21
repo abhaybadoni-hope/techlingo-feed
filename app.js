@@ -120,8 +120,8 @@ function selectTopic(key) {
   const compare = compareId(key);
   if (career) history.replaceState(null, "", `#career/${career}`);
   else if (compare) history.replaceState(null, "", `#compare/${compare}`);
-  else if (key === "practice") history.replaceState(null, "", "#practice");
-  else if (/^#(career\/|compare\/|practice$)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  else if (key === "practice" || key === "decode") history.replaceState(null, "", `#${key}`);
+  else if (/^#(career\/|compare\/|practice$|decode$)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   renderStories();
   renderFeed();
 }
@@ -248,6 +248,7 @@ function renderStories() {
     { key: "careers", name: "Careers", label: "Job", color: "var(--focus)" },
     { key: "compare", name: "Compare", label: "vs", color: "var(--focus)" },
     { key: "practice", name: "Practice", label: "Quiz", color: "var(--focus)" },
+    { key: "decode", name: "Decode a job", label: "JD", color: "var(--focus)" },
     ...Object.entries(TAGS).map(([key, t]) => ({
       key,
       name: t.name,
@@ -279,7 +280,7 @@ function renderStories() {
 
 function matches(post) {
   if (state.topic === "saved" && !state.saved.has(post.id)) return false;
-  if (careerId(state.topic) || compareId(state.topic) || state.topic === "careers" || state.topic === "compare" || state.topic === "practice") return true;
+  if (careerId(state.topic) || compareId(state.topic) || state.topic === "careers" || state.topic === "compare" || state.topic === "practice" || state.topic === "decode") return true;
   if (state.topic !== "all" && state.topic !== "saved" && post.tag !== state.topic) return false;
   return true;
 }
@@ -766,7 +767,7 @@ function renderFeed() {
   const compare = compareId(state.topic);
   document.body.classList.toggle(
     "careering",
-    !state.query && (Boolean(career || compare) || ["careers", "compare", "practice"].includes(state.topic))
+    !state.query && (Boolean(career || compare) || ["careers", "compare", "practice", "decode"].includes(state.topic))
   );
   const special =
     state.topic === "careers"
@@ -775,6 +776,8 @@ function renderFeed() {
         ? compareIndex
         : state.topic === "practice"
           ? practiceView
+          : state.topic === "decode"
+            ? decoderView
           : compare
             ? compareView
             : null;
@@ -1052,12 +1055,12 @@ renderFeed();
 // #some-term shows that post; #career/<id> and #compare/<id> open those views.
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (/^(career\/|compare\/|practice$)/.test(hash)) {
+  if (/^(career\/|compare\/|practice$|decode$)/.test(hash)) {
     state.query = "";
     search.value = "";
   }
   if (hash.startsWith("career/") && CAREERS[hash.slice(7)]) selectTopic(`career:${hash.slice(7)}`);
-  else if (hash === "practice") selectTopic("practice");
+  else if (hash === "practice" || hash === "decode") selectTopic(hash);
   else if (hash.startsWith("compare/") && compareId(`compare:${hash.slice(8)}`)) selectTopic(`compare:${hash.slice(8)}`);
   else if (hash) showPost(hash);
 }

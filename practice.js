@@ -11,7 +11,8 @@ const LEARNED_BOX = 3; // a flashcard this far along counts as learned
 
 const practice = {
   mode: "cards", // "cards" or "interview"
-  deck: "all", // "all", "saved", a topic key, or "career:<id>"
+  deck: "all", // "all", "saved", "custom" (from the decoder), a topic key, or "career:<id>"
+  customIds: [],
   queue: [],
   index: 0,
   flipped: false,
@@ -28,6 +29,7 @@ const cardKey = (post) => `${practice.mode}:${post.id}`;
 function deckPosts() {
   let posts;
   if (practice.deck === "saved") posts = allPosts().filter((p) => state.saved.has(p.id));
+  else if (practice.deck === "custom") posts = allPosts().filter((p) => practice.customIds.includes(p.id));
   else if (careerId(practice.deck) || TAGS[practice.deck]) posts = orderedPosts(practice.deck);
   else posts = allPosts();
   return practice.mode === "interview" ? posts.filter((p) => p.interview?.q && p.interview?.a) : posts;
@@ -59,7 +61,7 @@ function buildQueue() {
     .sort((a, b) => practice.cards[cardKey(a)].due - practice.cards[cardKey(b)].due);
   let fresh = posts.filter((p) => !practice.cards[cardKey(p)]);
   // Paths and careers keep their reading order; everything else is shuffled.
-  if (practice.deck === "all" || practice.deck === "saved") {
+  if (practice.deck === "all" || practice.deck === "saved" || practice.deck === "custom") {
     fresh = fresh.map((p) => [Math.random(), p]).sort((x, y) => x[0] - y[0]).map(([, p]) => p);
   }
   practice.queue = [...due, ...fresh].slice(0, SESSION_SIZE);
@@ -94,7 +96,7 @@ function rate(post, rating) {
 
 function deckOptions() {
   const groups = [
-    ["", [["all", "All terms"], ["saved", "Saved terms"]]],
+    ["", [["all", "All terms"], ["saved", "Saved terms"], ...(practice.customIds.length ? [["custom", "Terms from your job post"]] : [])]],
     ["Topics", Object.keys(TAGS).filter((t) => pathPosts(t).length).map((t) => [t, pathName(t)])],
     ["Careers", Object.entries(CAREERS).map(([id, c]) => [`career:${id}`, c.name])],
   ];
