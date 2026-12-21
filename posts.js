@@ -3,6 +3,8 @@
 //
 // era: "classic" for long-standing terms, "new" for recent ones.
 // tag: one of the keys in TAGS below.
+// video (optional): a YouTube link or id. It plays right in the feed.
+//   Leave it out and the post links to a YouTube search for the term.
 
 const TAGS = {
   ai: { name: "AI & ML", short: "AI", color: "#5B4BDB" },

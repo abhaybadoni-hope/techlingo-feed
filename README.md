@@ -19,6 +19,15 @@ No install needed. Open `index.html` in a browser (double-click it).
 3. Refresh the page to check it.
 4. Commit: `git add posts.js` then `git commit -m "Add post: <term>"`.
 
+## Videos
+
+Every post has a video button.
+
+- If the post has a `video` field, **Watch video** plays it right in the feed. You can paste any YouTube link (`https://youtu.be/...`, `https://www.youtube.com/watch?v=...`) or just the 11-character id. The player uses `youtube-nocookie.com` and only loads when you press the button.
+- If it doesn't, **Find a video** opens a YouTube search for "<term> explained". New posts from the AI helper and the daily robot get this automatically.
+
+To pin a good video to a term: find it on YouTube, click **Share**, copy the link, and add `video: "<link>",` to that term's block in `posts.js`.
+
 ## Files
 
 - `index.html` – page structure

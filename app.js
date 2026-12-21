@@ -121,6 +121,8 @@ function renderPost(post) {
     }
   });
 
+  setUpVideo(node, post);
+
   if (post.ai) {
     node.querySelector(".ai-badge").hidden = false;
 
@@ -150,6 +152,55 @@ function renderPost(post) {
   return node;
 }
 
+// Every post gets a video. A post with a `video` field (a YouTube link or id)
+// plays that video right in the feed. Every other post links to a YouTube
+// search for "<term> explained", so there is always something to watch.
+function videoId(value) {
+  if (!value) return null;
+  const match = String(value).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)?([A-Za-z0-9_-]{11})(?:[?&#]|$)/);
+  return match ? match[1] : null;
+}
+
+function setUpVideo(node, post) {
+  const link = node.querySelector(".watch");
+  const label = link.querySelector(".watch-label");
+  const box = node.querySelector(".video");
+  const id = videoId(post.video);
+
+  if (!id) {
+    const query = `${post.term}${post.full ? ` ${post.full}` : ""} explained`;
+    link.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    link.setAttribute("aria-label", `Find a YouTube video about ${post.term} (opens YouTube)`);
+    return;
+  }
+
+  label.textContent = "Watch video";
+  link.href = `https://www.youtube.com/watch?v=${id}`;
+  link.setAttribute("aria-label", `Watch a video about ${post.term}`);
+  link.setAttribute("aria-expanded", "false");
+  link.addEventListener("click", (event) => {
+    // Ctrl or Cmd-click still opens YouTube in a new tab.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const open = box.hidden;
+    if (open && !box.firstChild) {
+      // The player only loads when asked, so the feed stays fast and
+      // YouTube sees nothing until you press play.
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      frame.title = `Video about ${post.term}`;
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      box.append(frame);
+    }
+    if (!open) box.replaceChildren();
+    box.hidden = !open;
+    label.textContent = open ? "Close video" : "Watch video";
+    link.setAttribute("aria-expanded", String(open));
+  });
+}
+
 // Turns an AI post into a block you can paste into posts.js and commit.
 function postAsCode(post) {
   const id = post.term.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -162,6 +213,7 @@ function postAsCode(post) {
     `    era: ${JSON.stringify(post.era)},`,
     `    meaning:\n      ${JSON.stringify(post.meaning)},`,
     `    example:\n      ${JSON.stringify(post.example)},`,
+    post.video ? `    video: ${JSON.stringify(post.video)},` : null,
     "  },",
   ];
   return lines.filter(Boolean).join("\n");
