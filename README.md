@@ -73,6 +73,10 @@ The **Careers** circle (and the sidebar on wide screens) lists job roadmaps such
 The **Compare** circle lists pairs people mix up (REST vs GraphQL, RAG vs fine-tuning, TCP vs UDP and more). Each comparison shows a table of differences, when to pick each, and both posts. A term's **More** panel links to any comparison it's in. Share one with a link like `#compare/rest-vs-graphql`.
 
 - Comparisons live in `compare.js`: two existing term ids, a summary, rows of `[aspect, a, b]` and a pick for each side.
+
+### Practice
+
+The **Practice** circle quizzes you with flashcards (term, then its meaning) or interview questions (question, then the answer). Pick any deck: all terms, saved terms, a topic or a career. After each card, say **Didn't know**, **Unsure** or **Knew it** (or press 1, 2, 3; Space shows the answer). Cards you know come back after longer gaps (1, 3, 7, 16, 35 days); missed ones come back in the same session. A flashcard you've known three times is marked learned automatically. Progress is stored in this browser under `lingo.cards`.
 - A term that isn't listed there (a new AI answer or a daily term) joins the end of its topic's path automatically.
 
 ## Videos
@@ -107,6 +111,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `paths.js` – path names and the suggested order of terms in each path
 - `careers.js` – career paths: stages of existing term ids for each job
 - `compare.js` – side-by-side comparisons of two terms
+- `practice.js` – flashcards and interview practice with spaced repetition
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
 - `about.html`, `about.js` – the About / portfolio page
 - `theme.js` – the light/dark toggle shared by both pages
