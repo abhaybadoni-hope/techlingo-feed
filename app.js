@@ -249,6 +249,110 @@ function setQuery(text) {
   renderFeed();
 }
 
+const LEVELS = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
+
+// Looks up terms by id, and which terms list a term as something to learn
+// first. Rebuilt only when the set of posts changes.
+let graphCache = { key: null };
+function graph() {
+  const posts = allPosts();
+  const key = posts.length + ":" + (posts[0]?.id || "");
+  if (graphCache.key !== key) {
+    const byId = new Map(posts.map((p) => [p.id, p]));
+    const leadsTo = new Map();
+    for (const p of posts) {
+      for (const id of p.prereqs || []) {
+        if (!leadsTo.has(id)) leadsTo.set(id, []);
+        leadsTo.get(id).push(p.id);
+      }
+    }
+    graphCache = { key, byId, leadsTo };
+  }
+  return graphCache;
+}
+
+// The "More" panel under a post: other names, what to learn first, what it
+// leads to, related and easily confused terms, and deeper notes when a term
+// has them. Built only when opened, so long feeds stay fast.
+function addDetails(node, post) {
+  const { byId, leadsTo } = graph();
+  const known = (ids) => (ids || []).filter((id) => byId.has(id) && id !== post.id);
+  const rows = [
+    ["Also called", post.aliases?.length ? post.aliases.join(", ") : null],
+    ["Learn first", known(post.prereqs)],
+    // Terms that list this one as a prerequisite, unless already listed as related.
+    ["Leads to", known(leadsTo.get(post.id)).filter((id) => !(post.related || []).includes(id))],
+    ["Related", known(post.related)],
+    ["Often confused with", known(post.confused)],
+    ["Precise definition", post.technical || null],
+    ["Why it matters", post.why || null],
+  ].filter(([, value]) => value && value.length);
+  const interview = post.interview?.q && post.interview?.a ? post.interview : null;
+  if (!rows.length && !interview) return;
+
+  const more = node.querySelector(".more");
+  more.hidden = false;
+  const parts = [];
+  if (known(post.prereqs).length) parts.push("what to learn first");
+  if (known(post.related).length || known(leadsTo.get(post.id)).length) parts.push("related terms");
+  if (interview) parts.push("an interview question");
+  node.querySelector(".more summary").textContent = parts.length
+    ? `More: ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}`
+    : `More about ${post.term}`;
+
+  more.addEventListener("toggle", () => {
+    const body = more.querySelector(".more-body");
+    if (!more.open || body.childElementCount) return;
+    const dl = document.createElement("dl");
+    for (const [label, value] of rows) {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      if (Array.isArray(value)) {
+        const ul = document.createElement("ul");
+        ul.className = "term-links";
+        ul.append(...value.map((id) => termLink(byId.get(id))));
+        dd.append(ul);
+      } else {
+        dd.textContent = value;
+      }
+      dl.append(dt, dd);
+    }
+    body.append(dl);
+    if (interview) {
+      const box = document.createElement("div");
+      box.className = "interview";
+      const q = document.createElement("p");
+      q.className = "interview-q";
+      q.textContent = interview.q;
+      const answer = document.createElement("details");
+      const s = document.createElement("summary");
+      s.textContent = "Show answer";
+      const a = document.createElement("p");
+      a.textContent = interview.a;
+      answer.append(s, a);
+      const h = document.createElement("p");
+      h.className = "interview-label";
+      h.textContent = "Interview question";
+      box.append(h, q, answer);
+      body.append(box);
+    }
+  });
+}
+
+function termLink(target) {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = `#${target.id}`;
+  a.textContent = target.term;
+  if (state.learned.has(target.id)) {
+    a.classList.add("is-learned");
+    a.title = "You've marked this learned";
+  }
+  li.append(a);
+  return li;
+}
+
 function renderPost(post, step) {
   const node = template.content.firstElementChild.cloneNode(true);
   const tag = TAGS[post.tag] || TAGS.craft;
@@ -270,6 +374,15 @@ function renderPost(post, step) {
   node.querySelector(".plate-full").textContent = post.full || "";
   node.querySelector(".meaning").textContent = post.meaning;
   node.querySelector(".example").textContent = post.example;
+
+  if (LEVELS[post.difficulty]) {
+    const level = node.querySelector(".level");
+    level.hidden = false;
+    level.textContent = LEVELS[post.difficulty];
+    level.dataset.level = post.difficulty;
+    level.title = LEVELS[post.difficulty];
+  }
+  addDetails(node, post);
 
   if (step) {
     const stepEl = node.querySelector(".step");

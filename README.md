@@ -49,6 +49,12 @@ Type in the search box, or press `/` anywhere to jump to it (Esc clears it). Sea
 
 The ranking lives in `search.js`.
 
+## More about a term
+
+Each post has a **More** panel under the example. It lists other names for the term, what to learn first, what it leads to, related terms and terms people mix it up with. Every name is a link to that term's post. A ✓ marks terms you've already learned. When a term has `technical`, `why` or `interview` filled in, those show there too, with the interview answer hidden until you tap **Show answer**.
+
+The dots in a post's top corner show difficulty: one for beginner, two for intermediate, three for advanced.
+
 ## Learning paths
 
 Every topic is also a learning path. Tap a topic circle (or a path in the sidebar on desktop) and its terms show in a suggested order, numbered "1 of 7", "2 of 7" and so on, with a progress bar on top. Press **Mark learned** on a post once you've got it. Your progress is kept in this browser.
