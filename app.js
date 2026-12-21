@@ -151,7 +151,7 @@ function matches(post) {
   if (state.topic === "saved" && !state.saved.has(post.id)) return false;
   if (state.topic !== "all" && state.topic !== "saved" && post.tag !== state.topic) return false;
   if (!state.query) return true;
-  const haystack = [post.term, post.full, post.meaning, post.example, (TAGS[post.tag] || TAGS.craft).name]
+  const haystack = [post.term, post.full, ...(post.aliases || []), post.meaning, post.example, (TAGS[post.tag] || TAGS.craft).name]
     .join(" ")
     .toLowerCase();
   return haystack.includes(state.query);
@@ -353,16 +353,53 @@ function renderFeed() {
     return;
   }
 
-  if (!inPath) {
-    feed.replaceChildren(...visible.map((post) => renderPost(post)));
-    return;
+  // Render 20 posts now and the next 20 as you scroll near the end, so the
+  // feed stays fast however many terms there are.
+  const order = inPath ? pathPosts(state.topic).map((p) => p.id) : null;
+  feed.replaceChildren();
+  if (inPath) feed.append(pathHead(state.topic));
+  feedPaging.make = (post) =>
+    inPath ? renderPost(post, { n: order.indexOf(post.id) + 1, total: order.length }) : renderPost(post);
+  feedPaging.pending = visible;
+  feed.append(feedSentinel);
+  renderMore();
+  if (inPath) updatePathHead();
+}
+
+const PAGE_SIZE = 20;
+const feedPaging = { pending: [], make: null };
+const feedSentinel = document.createElement("div");
+feedSentinel.className = "feed-sentinel";
+feedSentinel.setAttribute("aria-hidden", "true");
+
+function renderMore() {
+  const batch = feedPaging.pending.slice(0, PAGE_SIZE);
+  feedPaging.pending = feedPaging.pending.slice(PAGE_SIZE);
+  feedSentinel.before(...batch.map(feedPaging.make));
+  if (feedPaging.pending.length === 0) feedSentinel.remove();
+  // The observer only fires when the end of the feed starts or stops being
+  // near the screen, so keep going while it is still near after this batch.
+  else if (feedSentinel.getBoundingClientRect().top < innerHeight + 1200) requestAnimationFrame(() => {
+    if (feedSentinel.isConnected && feedSentinel.getBoundingClientRect().top < innerHeight + 1200) renderMore();
+  });
+}
+
+new IntersectionObserver((entries) => {
+  if (entries.some((e) => e.isIntersecting) && feedPaging.pending.length) renderMore();
+}, { rootMargin: "1200px 0px" }).observe(feedSentinel);
+
+// Bring one post on screen, rendering more of the feed (or clearing filters) if needed.
+function showPost(id) {
+  if (!allPosts().some((p) => p.id === id)) return;
+  if (!document.getElementById(id) && !feedPaging.pending.some((p) => p.id === id)) {
+    state.topic = "all";
+    state.query = "";
+    search.value = "";
+    renderStories();
+    renderFeed();
   }
-  const order = pathPosts(state.topic).map((p) => p.id);
-  feed.replaceChildren(
-    pathHead(state.topic),
-    ...visible.map((post) => renderPost(post, { n: order.indexOf(post.id) + 1, total: order.length }))
-  );
-  updatePathHead();
+  while (!document.getElementById(id) && feedPaging.pending.length) renderMore();
+  document.getElementById(id)?.scrollIntoView();
 }
 
 let toastTimer;
@@ -465,6 +502,5 @@ document.getElementById("stat-learned").textContent = state.learned.size;
 renderStories();
 renderFeed();
 
-if (location.hash) {
-  document.getElementById(location.hash.slice(1))?.scrollIntoView();
-}
+if (location.hash) showPost(decodeURIComponent(location.hash.slice(1)));
+window.addEventListener("hashchange", () => showPost(decodeURIComponent(location.hash.slice(1))));

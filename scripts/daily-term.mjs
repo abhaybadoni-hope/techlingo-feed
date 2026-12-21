@@ -7,18 +7,18 @@
 // was a duplicate or badly formed), so it stays well inside the free quota.
 
 import fs from "node:fs";
-import vm from "node:vm";
 import { GoogleGenAI } from "@google/genai";
 import { findVideo } from "../lib/find-video.js";
+import { loadTerms } from "../lib/load-terms.js";
 
 const POSTS_FILE = new URL("../posts.js", import.meta.url);
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MAX_TRIES = 2;
 
-function loadPosts(source) {
-  const sandbox = {};
-  vm.runInNewContext(`${source}\nthis.TAGS = TAGS; this.POSTS = POSTS;`, sandbox);
-  return { TAGS: sandbox.TAGS, POSTS: sandbox.POSTS };
+// All terms, from posts.js and terms/*.js, so duplicates are caught anywhere.
+function loadPosts(postsSource) {
+  const { TAGS, POSTS } = loadTerms({ postsSource });
+  return { TAGS, POSTS };
 }
 
 const normalise = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
