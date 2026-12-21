@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121722" media="(prefers-color-scheme: dark)">
+  <script>
+    // Apply the saved theme before the page paints, so there's no white flash in dark mode.
+    (function () {
+      var saved = localStorage.getItem("lingo.theme");
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
+  <title>About — Lingo</title>
+  <meta name="description" content="About the person behind Lingo, and the projects they have built.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="about-page">
+  <a class="skip-link" href="#about">Skip to content</a>
+  <header class="topbar">
+    <p class="logo"><a href="/">lingo</a></p>
+    <nav class="top-nav" aria-label="Site">
+      <a class="nav-link" href="/">Feed</a>
+      <a class="nav-link" href="about.html" aria-current="page">About</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
+      <span class="visually-hidden">Dark mode</span>
+    </button>
+  </header>
+
+  <main id="about" class="about" tabindex="-1">
+    <section class="intro" aria-labelledby="about-name">
+      <div class="avatar avatar-lg" aria-hidden="true" id="about-initial"></div>
+      <h1 id="about-name"></h1>
+      <p class="headline" id="about-headline"></p>
+      <div class="bio-long" id="about-bio"></div>
+      <ul class="link-row" id="about-links"></ul>
+    </section>
+
+    <section class="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
+      <ol class="project-list" id="project-list"></ol>
+    </section>
+  </main>
+
+  <template id="project-template">
+    <li class="project">
+      <h3 class="project-name"></h3>
+      <p class="project-desc"></p>
+      <ul class="project-tags"></ul>
+      <p class="project-links"></p>
+    </li>
+  </template>
+
+  <script src="profile.js"></script>
+  <script src="theme.js"></script>
+  <script src="about.js"></script>
+</body>
+</html>
