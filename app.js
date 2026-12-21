@@ -661,10 +661,53 @@ const askInput = document.getElementById("ask-input");
 const askButton = document.getElementById("ask-button");
 const askStatus = document.getElementById("ask-status");
 
+// Posts already in the feed whose name, full form or alias is exactly this term
+// (ignoring case, spaces and punctuation), so a repeat never costs an AI call.
+function findExisting(term) {
+  const key = LingoSearch.compact(term);
+  if (!key) return [];
+  return allPosts().filter((post) =>
+    [post.term, post.full, ...(post.aliases || [])].some(
+      (name) => name && LingoSearch.compact(name) === key
+    )
+  );
+}
+
+function highlightPost(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  el.classList.remove("flash");
+  void el.offsetWidth; // restart the animation if it is already showing
+  el.classList.add("flash");
+  clearTimeout(el.flashTimer);
+  el.flashTimer = setTimeout(() => el.classList.remove("flash"), 1800);
+}
+
 ask.addEventListener("submit", async (event) => {
   event.preventDefault();
   const term = askInput.value.trim();
   if (!term) return;
+
+  const existing = findExisting(term);
+  if (existing.length > 1) {
+    // Ambiguous acronym (like LDA): show every meaning instead of asking the AI.
+    askInput.value = "";
+    askStatus.textContent = `“${term}” is already in your feed with ${existing.length} meanings.`;
+    state.topic = "all";
+    renderStories();
+    setQuery(term);
+    search.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if (existing.length === 1) {
+    askInput.value = "";
+    askStatus.textContent = `“${existing[0].term}” is already in your feed. Here it is.`;
+    showPost(existing[0].id);
+    highlightPost(existing[0].id);
+    return;
+  }
 
   askButton.disabled = true;
   askStatus.textContent = `Writing a post about “${term}”…`;
@@ -683,6 +726,16 @@ ask.addEventListener("submit", async (event) => {
             ? "The AI helper only runs on the Vercel site."
             : "The AI helper didn't answer. Try again.")
       );
+    }
+
+    // The AI may answer with a name we already have (e.g. "k8s" -> "Kubernetes").
+    const duplicate = findExisting(data.post.term)[0];
+    if (duplicate) {
+      askInput.value = "";
+      askStatus.textContent = `“${duplicate.term}” is already in your feed. Here it is.`;
+      showPost(duplicate.id);
+      highlightPost(duplicate.id);
+      return;
     }
 
     state.aiPosts.unshift(data.post);

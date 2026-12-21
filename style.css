@@ -235,6 +235,17 @@ a { color: inherit; }
   overflow: hidden;
 }
 
+/* "Already in your feed": a short outline pulse on the existing post. */
+.post.flash {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  animation: flash 1.8s ease-out forwards;
+}
+@keyframes flash {
+  0%, 55% { outline-color: var(--focus); }
+  100% { outline-color: transparent; }
+}
+
 .post-head {
   display: flex;
   align-items: center;
