@@ -716,7 +716,7 @@ const POSTS = [
       "Opening techlingo-feed.vercel.app sends an HTTP GET request for index.html.",
     video: "https://youtu.be/KvGi-UDfy00",
     difficulty: "beginner",
-    aliases: ["HTTP request", "GET", "POST"],
+    aliases: ["HTTP request"],
     related: ["https", "status-code", "rest"],
   },
   {

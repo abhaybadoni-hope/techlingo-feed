@@ -69,13 +69,24 @@ const PATHS = {
   },
   web: {
     name: "The web",
-    order: ["http", "dns", "dom", "cookie", "responsive-design", "accessibility", "cors", "spa", "ssr", "hydration", "cdn"],
+    order: [
+      "http", "dns", "dom", "cookie", "responsive-design", "accessibility", "cors",
+      "spa", "ssr", "hydration", "cdn", "html", "css", "javascript",
+      "typescript", "flexbox", "css-grid", "tailwind", "event-loop", "async-await", "fetch-api",
+      "local-storage", "debounce-throttle", "react", "component", "state-management", "virtual-dom", "ssg",
+      "npm", "bundler", "lazy-loading", "core-web-vitals", "seo", "service-worker", "pwa",
+      "websocket",
+    ],
   },
   backend: {
     name: "Backend",
     order: [
-      "api", "json", "rest", "status-code", "authentication", "jwt", "webhook", "cache",
-      "rate-limiting", "idempotent", "message-queue", "race-condition",
+      "api", "json", "rest", "status-code", "authentication", "jwt", "webhook",
+      "cache", "rate-limiting", "idempotent", "message-queue", "race-condition", "web-framework", "http-methods",
+      "crud", "pagination", "api-versioning", "openapi", "graphql", "grpc", "serialization",
+      "nodejs", "middleware", "mvc", "dependency-injection", "session", "rbac", "redis",
+      "connection-pool", "n-plus-one", "background-job", "cron-job", "server-sent-events", "monolith", "microservices",
+      "reverse-proxy", "api-gateway",
     ],
   },
   data: {
