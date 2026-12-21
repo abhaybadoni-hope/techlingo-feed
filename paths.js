@@ -1,18 +1,54 @@
 // Learning paths: every topic in TAGS is a path.
-// The lists below are the suggested reading order, by post id.
-// A post that isn't listed (a new AI answer or daily term) goes at the end
-// of its topic's path automatically, so nothing needs updating here.
+// The lists below are the suggested reading order, by post id, from first
+// steps to more advanced ideas. A post that isn't listed (a new AI answer or
+// daily term) goes at the end of its topic's path automatically.
 
 const PATHS = {
-  git: { name: "Git basics", order: ["commit", "branch", "gitignore", "pull-request", "merge-conflict", "revert", "fork"] },
+  git: {
+    name: "Git basics",
+    order: [
+      "repository", "staging-area", "commit", "branch", "gitignore", "remote", "pull-request",
+      "merge", "merge-conflict", "revert", "stash", "fork", "rebase",
+    ],
+  },
   ai: {
     name: "AI engineering",
-    order: ["token", "embedding", "context-window", "hallucination", "rag", "fine-tuning", "agent", "mcp", "vibe-coding"],
+    order: [
+      "llm", "token", "prompt", "system-prompt", "temperature", "context-window", "hallucination",
+      "transformer", "inference", "embedding", "rag", "fine-tuning", "tool-calling", "agent", "mcp", "evals",
+    ],
   },
-  web: { name: "The web", order: ["spa", "hydration", "cdn"] },
-  backend: { name: "Backend", order: ["api", "idempotent", "rate-limiting", "race-condition"] },
-  data: { name: "Data", order: ["acid", "vector-db"] },
-  devops: { name: "Shipping code", order: ["ci-cd", "container", "infra-as-code"] },
-  security: { name: "Security", order: ["sql-injection", "prompt-injection"] },
-  craft: { name: "Developer craft", order: ["rubber-duck", "yak-shaving", "tech-debt"] },
+  web: {
+    name: "The web",
+    order: ["http", "dns", "dom", "cookie", "responsive-design", "accessibility", "cors", "spa", "ssr", "hydration", "cdn"],
+  },
+  backend: {
+    name: "Backend",
+    order: [
+      "api", "json", "rest", "status-code", "authentication", "jwt", "webhook", "cache",
+      "rate-limiting", "idempotent", "message-queue", "race-condition",
+    ],
+  },
+  data: {
+    name: "Data",
+    order: ["sql", "primary-key", "join", "database-index", "acid", "nosql", "migration", "orm", "vector-db"],
+  },
+  devops: {
+    name: "Shipping code",
+    order: [
+      "env-var", "deployment", "ci-cd", "serverless", "container", "load-balancer", "kubernetes",
+      "infra-as-code", "observability", "rollback",
+    ],
+  },
+  security: {
+    name: "Security",
+    order: ["https", "encryption", "hashing", "api-key", "2fa", "oauth", "sql-injection", "xss", "csrf", "prompt-injection"],
+  },
+  craft: {
+    name: "Developer craft",
+    order: [
+      "rubber-duck", "linter", "unit-test", "code-review", "dry", "refactoring", "semver",
+      "tech-debt", "yak-shaving", "vibe-coding",
+    ],
+  },
 };
