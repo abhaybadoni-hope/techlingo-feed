@@ -342,7 +342,7 @@ POSTS.push(
     why: "It's the technology behind today's text-to-image and text-to-video tools.",
     interview: { q: "Why is diffusion sampling slow, and how is it sped up?", a: "It needs many denoising steps, each a full network pass. Better samplers, distillation into few-step models and working in a compressed latent space cut the cost." },
     video: "https://youtu.be/x2GRE-RzmD8",
-    difficulty: "advanced", aliases: ["diffusion", "denoising", "Stable Diffusion", "latent diffusion", "DDPM", "text-to-image"],
+    difficulty: "advanced", aliases: ["diffusion", "denoising", "latent diffusion", "DDPM"],
     prereqs: ["vae"],
     related: ["gan", "latent-space"],
   },

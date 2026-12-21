@@ -86,7 +86,7 @@ POSTS.push(
     why: "It's the reason today's large language and vision models could be trained on internet-scale data.",
     interview: { q: "Is self-supervised learning supervised or unsupervised?", a: "It uses no human labels, like unsupervised learning, but trains with a supervised-style loss on labels created automatically from the data. It's usually treated as its own category." },
     video: "https://youtu.be/sJzuNAisXHA",
-    difficulty: "intermediate", aliases: ["SSL", "pretraining", "masked language modelling", "next-token prediction"],
+    difficulty: "intermediate", aliases: ["masked language modelling"],
     prereqs: ["supervised-learning", "unsupervised-learning"],
     related: ["llm", "embedding", "transformer"],
     confused: ["unsupervised-learning"],
