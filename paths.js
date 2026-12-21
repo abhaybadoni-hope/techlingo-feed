@@ -94,10 +94,16 @@ const PATHS = {
     order: ["sql", "primary-key", "join", "database-index", "acid", "nosql", "migration", "orm", "vector-db"],
   },
   devops: {
-    name: "Shipping code",
+    name: "DevOps and cloud",
     order: [
-      "env-var", "deployment", "ci-cd", "serverless", "container", "load-balancer", "kubernetes",
-      "infra-as-code", "observability", "rollback",
+      "devops", "linux", "shell", "ssh", "yaml", "env-var", "deployment",
+      "ci-cd", "serverless", "container", "load-balancer", "kubernetes", "infra-as-code", "observability",
+      "rollback", "dockerfile", "docker-compose", "container-registry", "pod", "helm", "service-mesh",
+      "github-actions", "build-artifact", "feature-flag", "blue-green-deployment", "canary-release", "rolling-deployment", "gitops",
+      "cloud-computing", "iaas-paas-saas", "aws", "region-az", "virtual-machine", "autoscaling", "object-storage",
+      "iam", "vpc", "edge-computing", "cold-start", "sre", "metrics", "structured-logging",
+      "distributed-tracing", "health-check", "sli-slo", "incident-management", "high-availability", "disaster-recovery", "chaos-engineering",
+      "secrets-management",
     ],
   },
   security: {
