@@ -89,7 +89,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `app.js` – feed (loads 20 posts at a time as you scroll), topic filters, search and saved posts
 - `search.js` – ranks search results, finds acronyms with more than one meaning and close spellings
 - `posts.js` – the terms (and the list of topics, `TAGS`)
-- `terms/` – more terms, one file per batch (`cs.js` computer science basics, `ml.js` machine learning, `dl.js` deep learning, `genai.js` generative AI and LLM engineering, `webdev.js` frontend and backend)
+- `terms/` – more terms, one file per batch (`cs.js` computer science basics, `ml.js` machine learning, `dl.js` deep learning, `genai.js` generative AI and LLM engineering, `webdev.js` frontend and backend, `devops.js` DevOps and cloud)
 - `scripts/validate.mjs`, `lib/load-terms.js` – the term checker
 - `paths.js` – path names and the suggested order of terms in each path
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
