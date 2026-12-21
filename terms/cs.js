@@ -521,7 +521,7 @@ POSTS.push(
     why: "Async web servers rely on concurrency and data processing relies on parallelism; mixing them up leads to wrong performance expectations.",
     interview: { q: "Can you have concurrency without parallelism?", a: "Yes. A single-core CPU, or JavaScript's single-threaded event loop, can interleave many tasks so they all make progress, even though only one runs at any instant." },
     video: "https://youtu.be/RlM9AfWf1WU",
-    difficulty: "intermediate", aliases: ["concurrency", "parallelism", "async"],
+    difficulty: "intermediate", aliases: ["concurrency", "parallelism"],
     prereqs: ["thread"],
     related: ["race-condition", "mutex"],
   },
