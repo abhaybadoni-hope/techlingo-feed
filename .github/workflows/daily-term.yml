@@ -1,0 +1,67 @@
+# Once a day: ask Gemini (free tier) for a new term and open a pull request
+# that adds it to posts.js. Nothing reaches the live site until you merge it.
+
+name: Daily term
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # every day at 03:30 UTC (9:00 AM in India)
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write # push the new branch
+  pull-requests: write # open the pull request
+
+concurrency:
+  group: daily-term
+  cancel-in-progress: false
+
+jobs:
+  add-term:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skip if yesterday's term is still waiting for review
+        id: pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("daily-term/"))] | length')
+          echo "open=$open" >> "$GITHUB_OUTPUT"
+          if [ "$open" != "0" ]; then echo "A daily-term PR is already open. Merge or close it first; skipping today."; fi
+
+      - uses: actions/setup-node@v7
+        if: steps.pending.outputs.open == '0'
+        with:
+          node-version: 22
+
+      - name: Install
+        if: steps.pending.outputs.open == '0'
+        run: npm ci
+
+      - name: Add a new term to posts.js
+        id: term
+        if: steps.pending.outputs.open == '0'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/daily-term.mjs
+
+      - name: Open a pull request
+        if: steps.pending.outputs.open == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TERM_NAME: ${{ steps.term.outputs.term }}
+        run: |
+          branch="daily-term/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add posts.js
+          git commit -m "Add post: $TERM_NAME"
+          git push -u origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "Daily term: $TERM_NAME" \
+            --body "Today's term, written by Gemini. Check the meaning and example are right, edit posts.js on this branch if needed, then merge to publish it. Close the PR to skip this one."

@@ -31,3 +31,9 @@ No install needed. Open `index.html` in a browser (double-click it).
 The "Explain a term with AI" box sends the term to `api/explain.js`, a Vercel serverless function that asks Google's Gemini (free tier) to write a post in the same shape as the ones in `posts.js`. New posts are kept in your browser and marked "AI draft". If one is good, click **Copy for posts.js**, paste it into `POSTS`, and commit it.
 
 The function needs a `GEMINI_API_KEY` environment variable in the Vercel project settings, from a Google AI Studio project **without billing turned on**, so it can never cost money: at the free quota Google just says "try later". The function also limits each visitor to 3 requests a minute and 20 a day, with 200 a day in total. The key never goes in this repo or the browser. The helper only works on the Vercel site, not when you open `index.html` directly.
+
+## Daily term
+
+Every day at 9:00 AM India time, the **Daily term** GitHub Action (`.github/workflows/daily-term.yml`) runs `scripts/daily-term.mjs`. The script asks Gemini's free tier for one new term that isn't in the feed yet, checks the answer, adds it to the top of `posts.js`, and opens a pull request. Nothing goes live until you merge it. If the previous daily PR is still open, the job skips that day, so PRs don't pile up.
+
+You need a `GEMINI_API_KEY` repository secret (Settings → Secrets and variables → Actions). Actions also has to be allowed to open pull requests (Settings → Actions → General → Workflow permissions). To run it now, go to Actions → Daily term → **Run workflow**.
