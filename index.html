@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lingo — a feed of tech words worth knowing</title>
+  <meta name="description" content="A scrolling feed of software, web and AI engineering terms, old and new, explained in plain words.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#">lingo</a>
+    <label class="search">
+      <span class="visually-hidden">Search terms</span>
+      <input id="search" type="search" placeholder="Search terms, like “token”" autocomplete="off">
+    </label>
+  </header>
+
+  <nav class="stories" aria-label="Filter by topic" id="stories"></nav>
+
+  <div class="layout">
+    <main id="feed" class="feed" aria-live="polite"></main>
+
+    <aside class="profile" aria-labelledby="profile-name">
+      <div class="profile-card">
+        <div class="avatar" aria-hidden="true">A</div>
+        <h2 id="profile-name">Abhay Badoni</h2>
+        <p class="handle">@abhaybadoni-hope</p>
+        <p class="bio">Student engineer learning in public. I collect the words people in software throw around, and write each one down until I can explain it simply.</p>
+        <p class="stats"><strong id="stat-posts">0</strong> terms <strong id="stat-saved">0</strong> saved</p>
+        <ul class="links">
+          <li><a href="https://github.com/abhaybadoni-hope">GitHub</a></li>
+        </ul>
+      </div>
+      <p class="footnote">Built with plain HTML, CSS and JavaScript. New terms are added one commit at a time.</p>
+    </aside>
+  </div>
+
+  <template id="post-template">
+    <article class="post">
+      <header class="post-head">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="post-tag"></span>
+        <span class="era"></span>
+      </header>
+      <div class="plate">
+        <p class="plate-term"></p>
+        <p class="plate-full"></p>
+      </div>
+      <div class="post-actions">
+        <button class="save" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>
+          <span class="save-label">Save</span>
+        </button>
+        <button class="share" type="button">Copy link</button>
+      </div>
+      <div class="caption">
+        <p class="meaning"></p>
+        <p class="example"></p>
+      </div>
+    </article>
+  </template>
+
+  <script src="posts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
