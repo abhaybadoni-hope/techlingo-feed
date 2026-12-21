@@ -1,4 +1,4 @@
-// Lingo feed: renders POSTS from posts.js, with topic filters, search and saved posts.
+// Lingo feed: renders POSTS from posts.js, with topic filters, ranked search (search.js) and saved posts.
 
 const SAVED_KEY = "lingo.saved";
 const AI_POSTS_KEY = "lingo.aiPosts";
@@ -150,11 +150,103 @@ function renderStories() {
 function matches(post) {
   if (state.topic === "saved" && !state.saved.has(post.id)) return false;
   if (state.topic !== "all" && state.topic !== "saved" && post.tag !== state.topic) return false;
-  if (!state.query) return true;
-  const haystack = [post.term, post.full, ...(post.aliases || []), post.meaning, post.example, (TAGS[post.tag] || TAGS.craft).name]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(state.query);
+  return true;
+}
+
+// The top of the feed while searching: how many terms match, and every
+// meaning when what you typed is an acronym used for more than one thing.
+function searchHead(results) {
+  const head = document.createElement("div");
+  head.className = "search-head";
+  const count = document.createElement("p");
+  count.className = "search-count";
+  count.textContent = `${results.length} ${results.length === 1 ? "term matches" : "terms match"} “${state.query}”`;
+  head.append(count);
+  const meanings = LingoSearch.exact(results, state.query);
+  if (meanings.length > 1) {
+    const box = document.createElement("div");
+    box.className = "meanings";
+    const label = document.createElement("p");
+    const q = LingoSearch.compact(state.query);
+    const word =
+      [meanings[0].term, meanings[0].full, ...(meanings[0].aliases || [])].find(
+        (n) => n && LingoSearch.compact(n) === q
+      ) || state.query;
+    label.textContent = `“${word}” can mean ${meanings.length} things:`;
+    const list = document.createElement("ul");
+    list.append(
+      ...meanings.map((post) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `#${post.id}`;
+        a.textContent = post.full && post.full !== post.term ? `${post.term} (${post.full})` : post.term;
+        const tag = TAGS[post.tag];
+        if (tag) {
+          const t = document.createElement("span");
+          t.className = "meaning-tag";
+          t.textContent = tag.name;
+          a.append(" ", t);
+        }
+        li.append(a);
+        return li;
+      })
+    );
+    box.append(label, list);
+    head.append(box);
+  }
+  return head;
+}
+
+// What to show when a search finds nothing: close spellings, and the AI helper.
+function noResults(pool) {
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  const p = document.createElement("p");
+  p.textContent = `No terms match “${state.query}”.`;
+  empty.append(p);
+  const close = LingoSearch.suggest(pool, state.query);
+  if (close.length) {
+    const p2 = document.createElement("p");
+    p2.className = "did-you-mean";
+    p2.append("Did you mean ");
+    close.forEach((name, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "link-button";
+      b.textContent = name;
+      b.addEventListener("click", () => setQuery(name));
+      p2.append(b, i < close.length - 2 ? ", " : i === close.length - 2 ? " or " : "?");
+    });
+    empty.append(p2);
+  }
+  const row = document.createElement("div");
+  row.className = "empty-actions";
+  const explain = document.createElement("button");
+  explain.type = "button";
+  explain.textContent = `Explain “${state.query}” with AI`;
+  explain.addEventListener("click", () => {
+    askInput.value = state.query.slice(0, 60);
+    setQuery(""); // shows the AI box again on phones, so its progress is visible
+    ask.scrollIntoView({ block: "nearest" });
+    ask.requestSubmit();
+  });
+  const all = document.createElement("button");
+  all.type = "button";
+  all.textContent = "Show all terms";
+  all.addEventListener("click", () => {
+    state.topic = "all";
+    setQuery("");
+    renderStories();
+  });
+  row.append(explain, all);
+  empty.append(row);
+  return empty;
+}
+
+function setQuery(text) {
+  search.value = text;
+  state.query = text.trim();
+  renderFeed();
 }
 
 function renderPost(post, step) {
@@ -331,25 +423,22 @@ function updateCount() {
 
 function renderFeed() {
   const inPath = Boolean(TAGS[state.topic]);
-  const visible = (inPath ? pathPosts(state.topic) : allPosts()).filter(matches);
+  const pool = (inPath ? pathPosts(state.topic) : allPosts()).filter(matches);
+  const visible = state.query ? LingoSearch.rank(pool, state.query) : pool;
+  document.body.classList.toggle("searching", Boolean(state.query));
   renderPathsCard();
 
   if (visible.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    if (state.topic === "saved" && !state.query) {
-      empty.innerHTML = "<p>Nothing saved yet. Tap the heart on a post to keep it here.</p>";
+    let empty;
+    if (state.query) {
+      empty = noResults(pool.length ? pool : allPosts());
     } else {
-      empty.innerHTML = "<p>No terms match that search.</p><button type='button'>Show all terms</button>";
-      empty.querySelector("button").addEventListener("click", () => {
-        state.topic = "all";
-        state.query = "";
-        search.value = "";
-        renderStories();
-        renderFeed();
-      });
+      empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = "<p>Nothing saved yet. Tap the heart on a post to keep it here.</p>";
     }
     feed.replaceChildren(empty);
+    announce(state.query ? `No terms match ${state.query}` : "");
     return;
   }
 
@@ -358,6 +447,8 @@ function renderFeed() {
   const order = inPath ? pathPosts(state.topic).map((p) => p.id) : null;
   feed.replaceChildren();
   if (inPath) feed.append(pathHead(state.topic));
+  if (state.query) feed.append(searchHead(visible));
+  announce(state.query ? `${visible.length} ${visible.length === 1 ? "term matches" : "terms match"}` : "");
   feedPaging.make = (post) =>
     inPath ? renderPost(post, { n: order.indexOf(post.id) + 1, total: order.length }) : renderPost(post);
   feedPaging.pending = visible;
@@ -417,9 +508,38 @@ function toast(message) {
   toastTimer = setTimeout(() => (el.hidden = true), 2000);
 }
 
+// Screen readers hear the result count without the focus leaving the search box.
+const liveRegion = document.createElement("p");
+liveRegion.className = "visually-hidden";
+liveRegion.setAttribute("aria-live", "polite");
+document.body.append(liveRegion);
+function announce(text) {
+  liveRegion.textContent = text;
+}
+
+let searchTimer;
 search.addEventListener("input", () => {
-  state.query = search.value.trim().toLowerCase();
-  renderFeed();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.query = search.value.trim();
+    renderFeed();
+  }, 120);
+});
+
+// "/" jumps to search from anywhere; Esc clears it.
+document.addEventListener("keydown", (event) => {
+  const typing = event.target.closest("input, textarea, select, [contenteditable]");
+  if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    search.focus();
+    search.select();
+  }
+});
+search.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && search.value) {
+    event.preventDefault();
+    setQuery("");
+  }
 });
 
 // "Explain a term with AI" box. Talks to the serverless function in api/explain.js.
