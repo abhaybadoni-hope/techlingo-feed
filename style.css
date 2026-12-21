@@ -117,7 +117,56 @@ a { color: inherit; }
   padding: 1rem clamp(1rem, 4vw, 2.5rem) 4rem;
 }
 
+.main-col { display: grid; gap: 2rem; align-content: start; min-width: 0; }
+
 .feed { display: grid; gap: 2rem; align-content: start; }
+
+/* "Explain a term with AI" box */
+.ask {
+  padding: 1rem 1.1rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.ask label { display: block; font: 800 1.1rem/1.2 var(--display); }
+
+.ask-row { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+
+.ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+}
+
+.ask button {
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 0.95rem var(--body);
+  cursor: pointer;
+}
+
+.ask button:disabled { opacity: 0.55; cursor: progress; }
+
+.ask-status { margin: 0.5rem 0 0; min-height: 1.4em; font-size: 0.9rem; color: var(--muted); }
+
+.ai-badge {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ai-badge:not([hidden]) + .era { margin-left: 0.4rem; }
+.ai-badge:not([hidden]) { margin-left: auto; }
 
 /* A post */
 .post {
@@ -198,6 +247,7 @@ a { color: inherit; }
 
 .post-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.6rem 0.7rem 0;
 }
