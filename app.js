@@ -31,7 +31,7 @@ function persistSaved() {
 
 function renderStories() {
   const topics = [
-    { key: "all", name: "All", label: "∗", color: "#18202f" },
+    { key: "all", name: "All", label: "∗", color: "var(--ink)" },
     { key: "saved", name: "Saved", label: "♥", color: "#d6264f" },
     ...Object.entries(TAGS).map(([key, t]) => ({
       key,
@@ -47,6 +47,7 @@ function renderStories() {
       btn.type = "button";
       btn.className = "story";
       btn.style.setProperty("--ring", t.color);
+      if (t.key === "all") btn.style.setProperty("--ring-text", "var(--on-ink)");
       btn.setAttribute("aria-pressed", String(state.topic === t.key));
       btn.innerHTML = `<span class="story-ring" aria-hidden="true"></span><span class="story-name"></span>`;
       btn.querySelector(".story-ring").textContent = t.label;
@@ -86,6 +87,11 @@ function renderPost(post) {
   const plate = node.querySelector(".plate");
   plate.dataset.initial = post.term.charAt(0);
   node.querySelector(".plate-term").textContent = post.term;
+  node.setAttribute("aria-label", post.term);
+  node.querySelector(".save").setAttribute("aria-label", `Save ${post.term}`);
+  node.querySelector(".share").setAttribute("aria-label", `Copy link to ${post.term}`);
+  node.querySelector(".copy-code").setAttribute("aria-label", `Copy ${post.term} for posts.js`);
+  node.querySelector(".remove").setAttribute("aria-label", `Remove ${post.term}`);
   node.querySelector(".plate-full").textContent = post.full || "";
   node.querySelector(".meaning").textContent = post.meaning;
   node.querySelector(".example").textContent = post.example;
@@ -250,7 +256,10 @@ ask.addEventListener("submit", async (event) => {
     search.value = "";
     renderStories();
     renderFeed();
-    feed.firstElementChild?.scrollIntoView({ behavior: "smooth", block: "start" });
+    feed.firstElementChild?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
   } catch (error) {
     askStatus.textContent =
       location.protocol === "file:"
@@ -260,6 +269,27 @@ ask.addEventListener("submit", async (event) => {
     askButton.disabled = false;
   }
 });
+
+// Light / dark theme. The starting theme is set by the small script in index.html.
+const themeToggle = document.getElementById("theme-toggle");
+function showTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("lingo.theme", next);
+  showTheme();
+});
+// Follow the system setting until you pick a theme yourself.
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+  if (localStorage.getItem("lingo.theme")) return;
+  document.documentElement.dataset.theme = event.matches ? "dark" : "light";
+  showTheme();
+});
+showTheme();
 
 updateCount();
 persistSaved();
