@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121722" media="(prefers-color-scheme: dark)">
+  <script>
+    // Apply the saved theme before the page paints, so there's no white flash in dark mode.
+    (function () {
+      var saved = localStorage.getItem("lingo.theme");
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
   <title>Lingo — a feed of tech words worth knowing</title>
   <meta name="description" content="A scrolling feed of software, web and AI engineering terms, old and new, explained in plain words.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,12 +21,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#feed">Skip to the feed</a>
   <header class="topbar">
-    <a class="logo" href="#">lingo</a>
+    <h1 class="logo"><a href="#">lingo</a></h1>
     <label class="search">
       <span class="visually-hidden">Search terms</span>
       <input id="search" type="search" placeholder="Search terms, like “token”" autocomplete="off">
     </label>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
+      <span class="visually-hidden">Dark mode</span>
+    </button>
   </header>
 
   <nav class="stories" aria-label="Filter by topic" id="stories"></nav>
@@ -31,7 +46,7 @@
         </div>
         <p class="ask-status" id="ask-status" role="status"></p>
       </form>
-      <main id="feed" class="feed" aria-live="polite"></main>
+      <main id="feed" class="feed" tabindex="-1" aria-label="Feed"></main>
     </div>
 
     <aside class="profile" aria-labelledby="profile-name">
@@ -58,7 +73,7 @@
         <span class="era"></span>
       </header>
       <div class="plate">
-        <p class="plate-term"></p>
+        <h2 class="plate-term"></h2>
         <p class="plate-full"></p>
       </div>
       <div class="post-actions">
