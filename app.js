@@ -69,6 +69,22 @@ function careerStages(id) {
   return { stageOf, starts };
 }
 
+// Comparisons (compare.js). Topic key "compare:<id>"; "compare" lists them all.
+function compareId(key) {
+  return typeof key === "string" && key.startsWith("compare:") && COMPARISONS.some((c) => c.id === key.slice(8))
+    ? key.slice(8)
+    : null;
+}
+
+function comparisonsFor(id) {
+  return COMPARISONS.filter((c) => c.a === id || c.b === id);
+}
+
+function compareTitle(c) {
+  const byId = graph().byId;
+  return `${byId.get(c.a)?.term || c.a} vs ${byId.get(c.b)?.term || c.b}`;
+}
+
 // The posts of a topic path or career path, in reading order.
 function orderedPosts(key) {
   const career = careerId(key);
@@ -101,8 +117,10 @@ function selectTopic(key) {
   state.topic = key;
   // Career paths get a shareable link like #career/ai-engineer.
   const career = careerId(key);
+  const compare = compareId(key);
   if (career) history.replaceState(null, "", `#career/${career}`);
-  else if (location.hash.startsWith("#career/")) history.replaceState(null, "", location.pathname + location.search);
+  else if (compare) history.replaceState(null, "", `#compare/${compare}`);
+  else if (/^#(career|compare)\//.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   renderStories();
   renderFeed();
 }
@@ -227,6 +245,7 @@ function renderStories() {
     { key: "all", name: "All", label: "∗", color: "var(--ink)" },
     { key: "saved", name: "Saved", label: "♥", color: "#d6264f" },
     { key: "careers", name: "Careers", label: "Job", color: "var(--focus)" },
+    { key: "compare", name: "Compare", label: "vs", color: "var(--focus)" },
     ...Object.entries(TAGS).map(([key, t]) => ({
       key,
       name: t.name,
@@ -242,7 +261,11 @@ function renderStories() {
       btn.className = "story";
       btn.style.setProperty("--ring", t.color);
       if (t.key === "all") btn.style.setProperty("--ring-text", "var(--on-ink)");
-      btn.setAttribute("aria-pressed", String(state.topic === t.key || (t.key === "careers" && Boolean(careerId(state.topic)))));
+      btn.setAttribute("aria-pressed", String(
+          state.topic === t.key ||
+            (t.key === "careers" && Boolean(careerId(state.topic))) ||
+            (t.key === "compare" && Boolean(compareId(state.topic)))
+        ));
       btn.innerHTML = `<span class="story-ring" aria-hidden="true"></span><span class="story-name"></span>`;
       btn.querySelector(".story-ring").textContent = t.label;
       btn.querySelector(".story-name").textContent = t.name;
@@ -254,7 +277,7 @@ function renderStories() {
 
 function matches(post) {
   if (state.topic === "saved" && !state.saved.has(post.id)) return false;
-  if (careerId(state.topic) || state.topic === "careers") return true;
+  if (careerId(state.topic) || compareId(state.topic) || state.topic === "careers" || state.topic === "compare") return true;
   if (state.topic !== "all" && state.topic !== "saved" && post.tag !== state.topic) return false;
   return true;
 }
@@ -390,6 +413,7 @@ function addDetails(node, post) {
     ["Leads to", known(leadsTo.get(post.id)).filter((id) => !(post.related || []).includes(id))],
     ["Related", known(post.related)],
     ["Often confused with", known(post.confused)],
+    ["Compare", comparisonsFor(post.id).map((c) => ({ compare: c }))],
     ["Precise definition", post.technical || null],
     ["Why it matters", post.why || null],
   ].filter(([, value]) => value && value.length);
@@ -417,7 +441,7 @@ function addDetails(node, post) {
       if (Array.isArray(value)) {
         const ul = document.createElement("ul");
         ul.className = "term-links";
-        ul.append(...value.map((id) => termLink(byId.get(id))));
+        ul.append(...value.map((v) => (v.compare ? compareLink(v.compare) : termLink(byId.get(v)))));
         dd.append(ul);
       } else {
         dd.textContent = value;
@@ -457,6 +481,101 @@ function termLink(target) {
   }
   li.append(a);
   return li;
+}
+
+function compareLink(c) {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = `#compare/${c.id}`;
+  a.textContent = compareTitle(c);
+  li.append(a);
+  return li;
+}
+
+// "Compare": every comparison, as cards.
+function compareIndex() {
+  const box = document.createElement("div");
+  box.className = "careers-index";
+  box.innerHTML = `<div class="path-head" style="--tag: var(--focus)"><h2>Compare</h2><p class="path-progress">Terms people often mix up, side by side, with when to pick each.</p></div><ul class="career-cards"></ul>`;
+  box.querySelector(".career-cards").append(
+    ...COMPARISONS.map((c) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "career-card";
+      btn.innerHTML = `<span class="path-name"></span><span class="career-blurb"></span>`;
+      btn.querySelector(".path-name").textContent = compareTitle(c);
+      btn.querySelector(".career-blurb").textContent = c.summary;
+      btn.addEventListener("click", () => {
+        selectTopic(`compare:${c.id}`);
+        feed.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+      li.append(btn);
+      return li;
+    })
+  );
+  return box;
+}
+
+// One comparison: a table of differences, when to pick each, then both posts.
+function compareView(id) {
+  const c = COMPARISONS.find((x) => x.id === id);
+  const { byId } = graph();
+  const [a, b] = [byId.get(c.a), byId.get(c.b)];
+  const box = document.createElement("div");
+  box.className = "compare";
+  box.innerHTML = `
+    <div class="path-head" style="--tag: var(--focus)">
+      <button type="button" class="link-button path-back">All comparisons</button>
+      <h2></h2>
+      <p class="path-blurb"></p>
+    </div>
+    <div class="compare-card">
+      <table class="compare-table">
+        <thead><tr><td></td><th scope="col"></th><th scope="col"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="compare-picks"></div>
+    </div>`;
+  box.querySelector("h2").textContent = compareTitle(c);
+  box.querySelector(".path-blurb").textContent = c.summary;
+  box.querySelector(".path-back").addEventListener("click", () => selectTopic("compare"));
+  const heads = box.querySelectorAll("thead th");
+  heads[0].textContent = a.term;
+  heads[1].textContent = b.term;
+  box.querySelector("tbody").append(
+    ...c.rows.map(([aspect, left, right]) => {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = aspect;
+      const l = document.createElement("td");
+      l.dataset.side = a.term;
+      l.textContent = left;
+      const r = document.createElement("td");
+      r.dataset.side = b.term;
+      r.textContent = right;
+      tr.append(th, l, r);
+      return tr;
+    })
+  );
+  box.querySelector(".compare-picks").append(
+    ...[a, b].map((post, i) => {
+      const div = document.createElement("div");
+      div.className = "compare-pick";
+      const h = document.createElement("h3");
+      h.textContent = `Pick ${post.term} for`;
+      const p = document.createElement("p");
+      p.textContent = c.pick[i];
+      div.append(h, p);
+      return div;
+    })
+  );
+  const heading = document.createElement("h3");
+  heading.className = "stage-head";
+  heading.textContent = "The two terms";
+  box.append(heading, renderPost(a), renderPost(b));
+  return box;
 }
 
 function renderPost(post, step) {
@@ -642,11 +761,17 @@ function updateCount() {
 
 function renderFeed() {
   const career = careerId(state.topic);
-  document.body.classList.toggle("careering", Boolean(career) || state.topic === "careers");
-  if (state.topic === "careers" && !state.query) {
+  const compare = compareId(state.topic);
+  document.body.classList.toggle(
+    "careering",
+    !state.query && (Boolean(career || compare) || state.topic === "careers" || state.topic === "compare")
+  );
+  const special =
+    state.topic === "careers" ? careersIndex : state.topic === "compare" ? compareIndex : compare ? compareView : null;
+  if (special && !state.query) {
     document.body.classList.remove("searching");
     renderPathsCard();
-    feed.replaceChildren(careersIndex());
+    feed.replaceChildren(special(compare));
     announce("");
     return;
   }
@@ -914,10 +1039,15 @@ document.getElementById("stat-learned").textContent = state.learned.size;
 renderStories();
 renderFeed();
 
-// #some-term shows that post; #career/<id> opens a career path.
+// #some-term shows that post; #career/<id> and #compare/<id> open those views.
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
+  if (/^(career|compare)\//.test(hash)) {
+    state.query = "";
+    search.value = "";
+  }
   if (hash.startsWith("career/") && CAREERS[hash.slice(7)]) selectTopic(`career:${hash.slice(7)}`);
+  else if (hash.startsWith("compare/") && compareId(`compare:${hash.slice(8)}`)) selectTopic(`compare:${hash.slice(8)}`);
   else if (hash) showPost(hash);
 }
 route();
