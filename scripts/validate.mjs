@@ -19,7 +19,7 @@ try {
   console.error(`Couldn't load the term files: ${e.message}`);
   process.exit(1);
 }
-const { TAGS, POSTS, PATHS } = data;
+const { TAGS, POSTS, PATHS, CAREERS } = data;
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VIDEO = /^(?:https:\/\/(?:youtu\.be\/|www\.youtube\.com\/watch\?v=))?[A-Za-z0-9_-]{11}$/;
@@ -128,7 +128,31 @@ for (const [key, path] of Object.entries(PATHS)) {
   }
 }
 
-// 6. The page must load every term file.
+// 6. Career paths: every term must exist, once per career.
+for (const [key, career] of Object.entries(CAREERS)) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) error(`careers.js: id "${key}" should be kebab-case.`);
+  if (!isText(career.name)) error(`careers.js: "${key}" has no name.`);
+  if (!isText(career.blurb)) error(`careers.js: "${key}" has no blurb.`);
+  if (!Array.isArray(career.stages) || !career.stages.length) error(`careers.js: "${key}" has no stages.`);
+  const order = [];
+  for (const stage of career.stages || []) {
+    if (!isText(stage.name)) error(`careers.js: a stage in "${key}" has no name.`);
+    for (const id of stage.terms || []) {
+      if (order.includes(id)) error(`careers.js: "${id}" is listed twice in "${key}".`);
+      if (!byId.has(id)) error(`careers.js: "${key}" lists "${id}", which doesn't exist.`);
+      order.push(id);
+    }
+  }
+  for (const id of order) {
+    for (const pre of byId.get(id)?.prereqs || []) {
+      if (order.includes(pre) && order.indexOf(pre) > order.indexOf(id)) {
+        warn(`careers.js: in "${key}", "${id}" comes before its prerequisite "${pre}".`);
+      }
+    }
+  }
+}
+
+// 7. The page must load every term file.
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 for (const file of termFiles()) {
   if (!html.includes(`src="${file}"`)) error(`index.html doesn't load ${file}.`);
@@ -140,6 +164,6 @@ const tagCounts = Object.keys(TAGS)
   .join(", ");
 for (const w of warnings) console.warn(`warning: ${w}`);
 for (const e of errors) console.error(`error: ${e}`);
-console.log(`${POSTS.length} terms (${tagCounts}); ${Object.keys(PATHS).length} paths.`);
+console.log(`${POSTS.length} terms (${tagCounts}); ${Object.keys(PATHS).length} paths; ${Object.keys(CAREERS).length} careers.`);
 console.log(errors.length ? `${errors.length} error(s).` : "All checks passed.");
 process.exit(errors.length ? 1 : 0);
