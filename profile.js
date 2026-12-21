@@ -2,11 +2,12 @@
 // and the About page. Edit this one file to update your portfolio.
 
 const PROFILE = {
-  name: "Abhay Badoni",
+  name: "YabhaDaboni",
   handle: "abhaybadoni-hope",
-  headline: "Student engineer learning in public",
+  headline: "Physics + ECE at BITS Pilani. Code a line while listening to Kodaline.",
   bio: [
-    "I collect the words people in software throw around, and write each one down until I can explain it simply.",
+    "Just building stuff every day.",
+    "Lingo is where I keep the tech words I pick up along the way, explained simply enough that I actually remember them.",
   ],
   links: [{ label: "GitHub", url: "https://github.com/abhaybadoni-hope" }],
 

@@ -25,6 +25,9 @@ No install needed. Open `index.html` in a browser (double-click it).
 - `style.css` – look and layout
 - `app.js` – feed, topic filters, search and saved posts
 - `posts.js` – all the terms
+- `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
+- `about.html`, `about.js` – the About / portfolio page
+- `theme.js` – the light/dark toggle shared by both pages
 
 ## AI helper
 
