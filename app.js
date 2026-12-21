@@ -46,12 +46,47 @@ function pathPosts(tag) {
     .map(({ post }) => post);
 }
 
-function pathName(tag) {
-  return PATHS[tag]?.name || (TAGS[tag] || TAGS.craft).name;
+// Career paths (careers.js) mix terms from many topics. Their topic key is
+// "career:<id>"; "careers" is the list of all of them.
+function careerId(key) {
+  return typeof key === "string" && key.startsWith("career:") && CAREERS[key.slice(7)] ? key.slice(7) : null;
 }
 
-function pathProgress(tag) {
-  const posts = pathPosts(tag);
+function careerPosts(id) {
+  const byId = new Map(allPosts().map((p) => [p.id, p]));
+  return CAREERS[id].stages.flatMap((stage) => stage.terms.map((t) => byId.get(t)).filter(Boolean));
+}
+
+// Which stage each term is in, and which terms start a stage.
+function careerStages(id) {
+  const stageOf = new Map();
+  const starts = new Map();
+  CAREERS[id].stages.forEach((stage, i) => {
+    const present = stage.terms.filter((t) => allPosts().some((p) => p.id === t));
+    if (present.length) starts.set(present[0], { n: i + 1, name: stage.name });
+    present.forEach((t) => stageOf.set(t, stage.name));
+  });
+  return { stageOf, starts };
+}
+
+// The posts of a topic path or career path, in reading order.
+function orderedPosts(key) {
+  const career = careerId(key);
+  return career ? careerPosts(career) : pathPosts(key);
+}
+
+function pathName(key) {
+  const career = careerId(key);
+  if (career) return CAREERS[career].name;
+  return PATHS[key]?.name || (TAGS[key] || TAGS.craft).name;
+}
+
+function pathColor(key) {
+  return careerId(key) ? "var(--focus)" : TAGS[key].color;
+}
+
+function pathProgress(key) {
+  const posts = orderedPosts(key);
   return { done: posts.filter((p) => state.learned.has(p.id)).length, total: posts.length };
 }
 
@@ -64,6 +99,10 @@ function persistLearned() {
 
 function selectTopic(key) {
   state.topic = key;
+  // Career paths get a shareable link like #career/ai-engineer.
+  const career = careerId(key);
+  if (career) history.replaceState(null, "", `#career/${career}`);
+  else if (location.hash.startsWith("#career/")) history.replaceState(null, "", location.pathname + location.search);
   renderStories();
   renderFeed();
 }
@@ -97,21 +136,86 @@ function renderPathsCard() {
         return li;
       })
   );
+  renderCareersCard();
+}
+
+function careerButton(id, className) {
+  const key = `career:${id}`;
+  const { done, total } = pathProgress(key);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = className;
+  btn.style.setProperty("--tag", "var(--focus)");
+  btn.style.setProperty("--done", `${total ? (done / total) * 100 : 0}%`);
+  btn.setAttribute("aria-pressed", String(state.topic === key));
+  btn.setAttribute("aria-label", `${CAREERS[id].name}: ${done} of ${total} learned`);
+  btn.innerHTML = `<span class="path-name"></span><span class="path-count"></span><span class="bar" aria-hidden="true"></span>`;
+  btn.querySelector(".path-name").textContent = CAREERS[id].name;
+  btn.querySelector(".path-count").textContent = `${done}/${total}`;
+  btn.addEventListener("click", () => {
+    selectTopic(key);
+    feed.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  return btn;
+}
+
+function renderCareersCard() {
+  const list = document.getElementById("career-list");
+  list.replaceChildren(
+    ...Object.keys(CAREERS).map((id) => {
+      const li = document.createElement("li");
+      li.append(careerButton(id, "path-link"));
+      return li;
+    })
+  );
+}
+
+// The "Careers" topic: every career path with its description and progress.
+function careersIndex() {
+  const box = document.createElement("div");
+  box.className = "careers-index";
+  box.innerHTML = `<div class="path-head" style="--tag: var(--focus)"><h2>Career paths</h2><p class="path-progress">Pick a job to see the terms it needs, in the order to learn them. Terms you mark learned count in every path.</p></div><ul class="career-cards"></ul>`;
+  box.querySelector(".career-cards").append(
+    ...Object.entries(CAREERS).map(([id, career]) => {
+      const li = document.createElement("li");
+      const btn = careerButton(id, "career-card");
+      const blurb = document.createElement("span");
+      blurb.className = "career-blurb";
+      blurb.textContent = career.blurb;
+      btn.querySelector(".path-count").after(blurb);
+      li.append(btn);
+      return li;
+    })
+  );
+  return box;
 }
 
 // The strip at the top of the feed when a topic is open as a path.
-function pathHead(tag) {
+function pathHead(key) {
   const head = document.createElement("div");
   head.className = "path-head";
-  head.style.setProperty("--tag", TAGS[tag].color);
+  head.style.setProperty("--tag", pathColor(key));
   head.innerHTML = `<h2></h2><p class="path-progress"></p><span class="bar" aria-hidden="true"></span>`;
-  head.querySelector("h2").textContent = pathName(tag);
+  head.querySelector("h2").textContent = pathName(key);
+  const career = careerId(key);
+  if (career) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "link-button path-back";
+    back.textContent = "All careers";
+    back.addEventListener("click", () => selectTopic("careers"));
+    const blurb = document.createElement("p");
+    blurb.className = "path-blurb";
+    blurb.textContent = CAREERS[career].blurb;
+    head.prepend(back);
+    head.querySelector("h2").after(blurb);
+  }
   return head;
 }
 
 function updatePathHead() {
   const head = feed.querySelector(".path-head");
-  if (!head) return;
+  if (!head || !(TAGS[state.topic] || careerId(state.topic))) return;
   const { done, total } = pathProgress(state.topic);
   head.querySelector(".path-progress").textContent =
     done === total ? `All ${total} learned. Nice.` : `${done} of ${total} learned. Read from the top down.`;
@@ -122,6 +226,7 @@ function renderStories() {
   const topics = [
     { key: "all", name: "All", label: "∗", color: "var(--ink)" },
     { key: "saved", name: "Saved", label: "♥", color: "#d6264f" },
+    { key: "careers", name: "Careers", label: "Job", color: "var(--focus)" },
     ...Object.entries(TAGS).map(([key, t]) => ({
       key,
       name: t.name,
@@ -137,7 +242,7 @@ function renderStories() {
       btn.className = "story";
       btn.style.setProperty("--ring", t.color);
       if (t.key === "all") btn.style.setProperty("--ring-text", "var(--on-ink)");
-      btn.setAttribute("aria-pressed", String(state.topic === t.key));
+      btn.setAttribute("aria-pressed", String(state.topic === t.key || (t.key === "careers" && Boolean(careerId(state.topic)))));
       btn.innerHTML = `<span class="story-ring" aria-hidden="true"></span><span class="story-name"></span>`;
       btn.querySelector(".story-ring").textContent = t.label;
       btn.querySelector(".story-name").textContent = t.name;
@@ -149,6 +254,7 @@ function renderStories() {
 
 function matches(post) {
   if (state.topic === "saved" && !state.saved.has(post.id)) return false;
+  if (careerId(state.topic) || state.topic === "careers") return true;
   if (state.topic !== "all" && state.topic !== "saved" && post.tag !== state.topic) return false;
   return true;
 }
@@ -535,8 +641,17 @@ function updateCount() {
 }
 
 function renderFeed() {
-  const inPath = Boolean(TAGS[state.topic]);
-  const pool = (inPath ? pathPosts(state.topic) : allPosts()).filter(matches);
+  const career = careerId(state.topic);
+  document.body.classList.toggle("careering", Boolean(career) || state.topic === "careers");
+  if (state.topic === "careers" && !state.query) {
+    document.body.classList.remove("searching");
+    renderPathsCard();
+    feed.replaceChildren(careersIndex());
+    announce("");
+    return;
+  }
+  const inPath = Boolean(TAGS[state.topic] || career);
+  const pool = (inPath ? orderedPosts(state.topic) : allPosts()).filter(matches);
   const visible = state.query ? LingoSearch.rank(pool, state.query) : pool;
   document.body.classList.toggle("searching", Boolean(state.query));
   renderPathsCard();
@@ -557,13 +672,24 @@ function renderFeed() {
 
   // Render 20 posts now and the next 20 as you scroll near the end, so the
   // feed stays fast however many terms there are.
-  const order = inPath ? pathPosts(state.topic).map((p) => p.id) : null;
+  const order = inPath ? orderedPosts(state.topic).map((p) => p.id) : null;
+  const stages = career && !state.query ? careerStages(career) : null;
   feed.replaceChildren();
   if (inPath) feed.append(pathHead(state.topic));
   if (state.query) feed.append(searchHead(visible));
   announce(state.query ? `${visible.length} ${visible.length === 1 ? "term matches" : "terms match"}` : "");
-  feedPaging.make = (post) =>
-    inPath ? renderPost(post, { n: order.indexOf(post.id) + 1, total: order.length }) : renderPost(post);
+  feedPaging.make = (post) => {
+    const el = inPath ? renderPost(post, { n: order.indexOf(post.id) + 1, total: order.length }) : renderPost(post);
+    const start = stages?.starts.get(post.id);
+    if (!start) return el;
+    // A career path is split into stages; each one starts with a small heading.
+    const heading = document.createElement("h3");
+    heading.className = "stage-head";
+    heading.textContent = `Stage ${start.n}: ${start.name}`;
+    const group = document.createDocumentFragment();
+    group.append(heading, el);
+    return group;
+  };
   feedPaging.pending = visible;
   feed.append(feedSentinel);
   renderMore();
@@ -788,5 +914,11 @@ document.getElementById("stat-learned").textContent = state.learned.size;
 renderStories();
 renderFeed();
 
-if (location.hash) showPost(decodeURIComponent(location.hash.slice(1)));
-window.addEventListener("hashchange", () => showPost(decodeURIComponent(location.hash.slice(1))));
+// #some-term shows that post; #career/<id> opens a career path.
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash.startsWith("career/") && CAREERS[hash.slice(7)]) selectTopic(`career:${hash.slice(7)}`);
+  else if (hash) showPost(hash);
+}
+route();
+window.addEventListener("hashchange", route);

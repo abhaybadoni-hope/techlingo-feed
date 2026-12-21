@@ -60,6 +60,13 @@ The dots in a post's top corner show difficulty: one for beginner, two for inter
 Every topic is also a learning path. Tap a topic circle (or a path in the sidebar on desktop) and its terms show in a suggested order, numbered "1 of 7", "2 of 7" and so on, with a progress bar on top. Press **Mark learned** on a post once you've got it. Your progress is kept in this browser.
 
 - The order lives in `paths.js`. Each topic has a list of post ids; edit it to reorder a path.
+
+### Career paths
+
+The **Careers** circle (and the sidebar on wide screens) lists job roadmaps such as AI engineer or Backend engineer. Each one reuses existing terms from every topic, grouped into stages, so marking a term learned counts in every path that includes it. Share one with a link like `#career/ai-engineer`.
+
+- Careers live in `careers.js`: an id, a name, a one-line blurb and stages of term ids.
+- The validator checks that every listed term exists, appears once per career, and comes after its prerequisites.
 - A term that isn't listed there (a new AI answer or a daily term) joins the end of its topic's path automatically.
 
 ## Videos
@@ -92,6 +99,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `terms/` – more terms, one file per batch (`cs.js` computer science basics, `ml.js` machine learning, `dl.js` deep learning, `genai.js` generative AI and LLM engineering, `webdev.js` frontend and backend, `devops.js` DevOps and cloud)
 - `scripts/validate.mjs`, `lib/load-terms.js` – the term checker
 - `paths.js` – path names and the suggested order of terms in each path
+- `careers.js` – career paths: stages of existing term ids for each job
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
 - `about.html`, `about.js` – the About / portfolio page
 - `theme.js` – the light/dark toggle shared by both pages

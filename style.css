@@ -559,6 +559,30 @@ a { color: inherit; }
 .path-head h2 { margin: 0; font: 800 1.35rem/1.2 var(--display); }
 .path-progress { margin: 0.25rem 0 0.6rem; color: var(--muted); font-size: 0.92rem; }
 
+/* Career paths */
+.path-back { margin-bottom: 0.35rem; font-size: 0.88rem; }
+.path-blurb { margin: 0.3rem 0 0; }
+.career-cards { display: grid; gap: 0.6rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.career-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 0.35rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 800 1.05rem/1.2 var(--display);
+  text-align: left;
+  cursor: pointer;
+}
+.career-card:hover { border-color: var(--focus); }
+.career-card .path-count { font: 400 0.9rem/1.2 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.career-blurb { grid-column: 1 / -1; color: var(--muted); font: 400 0.92rem/1.4 var(--body); }
+.career-card .bar { grid-column: 1 / -1; }
+.stage-head { margin: 0.6rem 0.25rem -0.4rem; font: 800 1rem/1.2 var(--display); color: var(--muted); }
+
 .footnote { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--muted); }
 
 /* Search results header */
@@ -613,6 +637,8 @@ a { color: inherit; }
   /* While searching on a phone, results come first instead of the profile. */
   .searching .profile,
   .searching .ask { display: none; }
+  /* Career paths are long lists, so they start right under the topic circles. */
+  .careering .profile, .careering .ask { display: none; }
   .profile-card {
     display: grid;
     grid-template-columns: auto 1fr;
