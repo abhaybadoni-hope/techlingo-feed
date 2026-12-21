@@ -4,9 +4,9 @@ A scrolling, Instagram-style feed of software, web and AI engineering terms, old
 
 It's both my portfolio piece and my personal study tool for keeping up with tech lingo.
 
-**Live site:** https://abhaybadoni-hope.github.io/techlingo-feed/
+**Live site:** https://techlingo-feed.vercel.app
 
-It is hosted on GitHub Pages: every merge into `main` updates the live site within a minute or two.
+It is hosted on Vercel: every merge into `main` updates the live site, and every pull request gets its own preview link.
 
 ## Run it
 
