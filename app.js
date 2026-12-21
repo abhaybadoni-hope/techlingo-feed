@@ -2,12 +2,14 @@
 
 const SAVED_KEY = "lingo.saved";
 const AI_POSTS_KEY = "lingo.aiPosts";
+const LEARNED_KEY = "lingo.learned";
 
 const state = {
   topic: "all", // "all", "saved", or a key from TAGS
   query: "",
   saved: new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]")),
   aiPosts: JSON.parse(localStorage.getItem(AI_POSTS_KEY) || "[]"),
+  learned: new Set(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")),
 };
 
 // AI-explained posts (kept in this browser) come first, then the curated ones.
@@ -27,6 +29,93 @@ const template = document.getElementById("post-template");
 function persistSaved() {
   localStorage.setItem(SAVED_KEY, JSON.stringify([...state.saved]));
   document.getElementById("stat-saved").textContent = state.saved.size;
+}
+
+// A topic's posts in its path order. Posts not listed in paths.js (new AI
+// answers, daily terms) keep their feed order and go after the listed ones.
+function pathPosts(tag) {
+  const order = PATHS[tag]?.order || [];
+  const rank = (post) => {
+    const i = order.indexOf(post.id);
+    return i === -1 ? order.length : i;
+  };
+  return allPosts()
+    .filter((post) => post.tag === tag)
+    .map((post, i) => ({ post, i }))
+    .sort((a, b) => rank(a.post) - rank(b.post) || a.i - b.i)
+    .map(({ post }) => post);
+}
+
+function pathName(tag) {
+  return PATHS[tag]?.name || (TAGS[tag] || TAGS.craft).name;
+}
+
+function pathProgress(tag) {
+  const posts = pathPosts(tag);
+  return { done: posts.filter((p) => state.learned.has(p.id)).length, total: posts.length };
+}
+
+function persistLearned() {
+  localStorage.setItem(LEARNED_KEY, JSON.stringify([...state.learned]));
+  document.getElementById("stat-learned").textContent = state.learned.size;
+  renderPathsCard();
+  updatePathHead();
+}
+
+function selectTopic(key) {
+  state.topic = key;
+  renderStories();
+  renderFeed();
+}
+
+// Sidebar list of paths with progress. Choosing one shows that topic in order.
+function renderPathsCard() {
+  const list = document.getElementById("path-list");
+  list.replaceChildren(
+    ...[...new Set([...Object.keys(PATHS), ...Object.keys(TAGS)])]
+      .filter((tag) => TAGS[tag] && pathProgress(tag).total > 0)
+      .map((tag) => {
+        const { done, total } = pathProgress(tag);
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "path-link";
+        btn.style.setProperty("--tag", TAGS[tag].color);
+        btn.style.setProperty("--done", `${(done / total) * 100}%`);
+        btn.setAttribute("aria-pressed", String(state.topic === tag));
+        btn.innerHTML = `<span class="path-name"></span><span class="path-count"></span><span class="bar" aria-hidden="true"></span>`;
+        btn.querySelector(".path-name").textContent = pathName(tag);
+        btn.querySelector(".path-count").textContent = `${done}/${total}`;
+        btn.setAttribute("aria-label", `${pathName(tag)}: ${done} of ${total} learned`);
+        btn.addEventListener("click", () => {
+          selectTopic(tag);
+          document.getElementById("feed").scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          });
+        });
+        li.append(btn);
+        return li;
+      })
+  );
+}
+
+// The strip at the top of the feed when a topic is open as a path.
+function pathHead(tag) {
+  const head = document.createElement("div");
+  head.className = "path-head";
+  head.style.setProperty("--tag", TAGS[tag].color);
+  head.innerHTML = `<h2></h2><p class="path-progress"></p><span class="bar" aria-hidden="true"></span>`;
+  head.querySelector("h2").textContent = pathName(tag);
+  return head;
+}
+
+function updatePathHead() {
+  const head = feed.querySelector(".path-head");
+  if (!head) return;
+  const { done, total } = pathProgress(state.topic);
+  head.querySelector(".path-progress").textContent =
+    done === total ? `All ${total} learned. Nice.` : `${done} of ${total} learned. Read from the top down.`;
+  head.style.setProperty("--done", `${(done / total) * 100}%`);
 }
 
 function renderStories() {
@@ -52,11 +141,7 @@ function renderStories() {
       btn.innerHTML = `<span class="story-ring" aria-hidden="true"></span><span class="story-name"></span>`;
       btn.querySelector(".story-ring").textContent = t.label;
       btn.querySelector(".story-name").textContent = t.name;
-      btn.addEventListener("click", () => {
-        state.topic = t.key;
-        renderStories();
-        renderFeed();
-      });
+      btn.addEventListener("click", () => selectTopic(t.key));
       return btn;
     })
   );
@@ -72,7 +157,7 @@ function matches(post) {
   return haystack.includes(state.query);
 }
 
-function renderPost(post) {
+function renderPost(post, step) {
   const node = template.content.firstElementChild.cloneNode(true);
   const tag = TAGS[post.tag] || TAGS.craft;
 
@@ -93,6 +178,26 @@ function renderPost(post) {
   node.querySelector(".plate-full").textContent = post.full || "";
   node.querySelector(".meaning").textContent = post.meaning;
   node.querySelector(".example").textContent = post.example;
+
+  if (step) {
+    const stepEl = node.querySelector(".step");
+    stepEl.hidden = false;
+    stepEl.textContent = `${step.n} of ${step.total}`;
+  }
+
+  const learned = node.querySelector(".learned");
+  learned.setAttribute("aria-label", `Mark ${post.term} as learned`);
+  const setLearned = (on) => {
+    learned.setAttribute("aria-pressed", String(on));
+    learned.querySelector(".learned-label").textContent = on ? "Learned" : "Mark learned";
+  };
+  setLearned(state.learned.has(post.id));
+  learned.addEventListener("click", () => {
+    const on = !state.learned.has(post.id);
+    on ? state.learned.add(post.id) : state.learned.delete(post.id);
+    setLearned(on);
+    persistLearned();
+  });
 
   const save = node.querySelector(".save");
   const setSaved = (on) => {
@@ -140,6 +245,8 @@ function renderPost(post) {
     remove.addEventListener("click", () => {
       state.aiPosts = state.aiPosts.filter((p) => p.id !== post.id);
       state.saved.delete(post.id);
+      state.learned.delete(post.id);
+      persistLearned();
       persistAiPosts();
       persistSaved();
       updateCount();
@@ -223,7 +330,9 @@ function updateCount() {
 }
 
 function renderFeed() {
-  const visible = allPosts().filter(matches);
+  const inPath = Boolean(TAGS[state.topic]);
+  const visible = (inPath ? pathPosts(state.topic) : allPosts()).filter(matches);
+  renderPathsCard();
 
   if (visible.length === 0) {
     const empty = document.createElement("div");
@@ -244,7 +353,16 @@ function renderFeed() {
     return;
   }
 
-  feed.replaceChildren(...visible.map(renderPost));
+  if (!inPath) {
+    feed.replaceChildren(...visible.map((post) => renderPost(post)));
+    return;
+  }
+  const order = pathPosts(state.topic).map((p) => p.id);
+  feed.replaceChildren(
+    pathHead(state.topic),
+    ...visible.map((post) => renderPost(post, { n: order.indexOf(post.id) + 1, total: order.length }))
+  );
+  updatePathHead();
 }
 
 let toastTimer;
@@ -343,6 +461,7 @@ renderProfileCard();
 
 updateCount();
 persistSaved();
+document.getElementById("stat-learned").textContent = state.learned.size;
 renderStories();
 renderFeed();
 
