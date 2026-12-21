@@ -17,7 +17,28 @@ No install needed. Open `index.html` in a browser (double-click it).
 1. Open `posts.js`.
 2. Copy one `{ ... },` block inside `POSTS`, paste it, and change the text.
 3. Refresh the page to check it.
-4. Commit: `git add posts.js` then `git commit -m "Add post: <term>"`.
+4. Check it: `node scripts/validate.mjs` (needs Node 18+). It catches typos in ids, links to terms that don't exist, and duplicates.
+5. Commit: `git add posts.js` then `git commit -m "Add post: <term>"`.
+
+Bigger batches of terms can go in their own file in `terms/` (for example `terms/cloud.js`). Each file just calls `POSTS.push({ ... }, { ... });`. Add a `<script src="terms/cloud.js"></script>` line to `index.html` after `posts.js`; the checker tells you if you forget.
+
+### Fields a term can have
+
+Required: `id` (lowercase-with-dashes, never change it once live), `term`, `tag`, `era` (`classic` or `new`), `meaning`, `example`.
+
+Optional:
+
+- `full` – what an acronym stands for
+- `video` – a YouTube link or id
+- `aliases` – other names and acronyms people search for, like `["PR", "merge request"]`
+- `difficulty` – `beginner`, `intermediate` or `advanced`
+- `prereqs` – ids of terms to learn first
+- `related` – ids of terms that go well with this one
+- `confused` – ids of terms people often mix it up with
+- `domains` – extra topics it belongs to, besides `tag`
+- `subdomain`, `technical` (a precise definition), `why` (why it matters), `interview` (`{ q: "...", a: "..." }`)
+
+The checker runs on every pull request ("Check terms" in the Actions tab).
 
 ## Learning paths
 
@@ -50,8 +71,10 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 
 - `index.html` – page structure
 - `style.css` – look and layout
-- `app.js` – feed, topic filters, search and saved posts
-- `posts.js` – all the terms
+- `app.js` – feed (loads 20 posts at a time as you scroll), topic filters, search and saved posts
+- `posts.js` – the terms (and the list of topics, `TAGS`)
+- `terms/` – more terms, one file per batch
+- `scripts/validate.mjs`, `lib/load-terms.js` – the term checker
 - `paths.js` – path names and the suggested order of terms in each path
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
 - `about.html`, `about.js` – the About / portfolio page

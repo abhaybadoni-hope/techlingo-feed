@@ -1,0 +1,22 @@
+# Checks every term (ids, links, prerequisite loops, learning paths) on each
+# pull request, so a broken term can't be merged by accident.
+
+name: Check terms
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/validate.mjs
