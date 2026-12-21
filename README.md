@@ -4,6 +4,10 @@ A scrolling, Instagram-style feed of software, web and AI engineering terms, old
 
 It's both my portfolio piece and my personal study tool for keeping up with tech lingo.
 
+**Live site:** https://abhaybadoni-hope.github.io/techlingo-feed/
+
+It is hosted on GitHub Pages: every merge into `main` updates the live site within a minute or two.
+
 ## Run it
 
 No install needed. Open `index.html` in a browser (double-click it).
