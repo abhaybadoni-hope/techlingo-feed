@@ -67,6 +67,12 @@ The **Careers** circle (and the sidebar on wide screens) lists job roadmaps such
 
 - Careers live in `careers.js`: an id, a name, a one-line blurb and stages of term ids.
 - The validator checks that every listed term exists, appears once per career, and comes after its prerequisites.
+
+### Compare
+
+The **Compare** circle lists pairs people mix up (REST vs GraphQL, RAG vs fine-tuning, TCP vs UDP and more). Each comparison shows a table of differences, when to pick each, and both posts. A term's **More** panel links to any comparison it's in. Share one with a link like `#compare/rest-vs-graphql`.
+
+- Comparisons live in `compare.js`: two existing term ids, a summary, rows of `[aspect, a, b]` and a pick for each side.
 - A term that isn't listed there (a new AI answer or a daily term) joins the end of its topic's path automatically.
 
 ## Videos
@@ -100,6 +106,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `scripts/validate.mjs`, `lib/load-terms.js` – the term checker
 - `paths.js` – path names and the suggested order of terms in each path
 - `careers.js` – career paths: stages of existing term ids for each job
+- `compare.js` – side-by-side comparisons of two terms
 - `profile.js` – your name, bio, links and projects (used by the feed sidebar and `about.html`)
 - `about.html`, `about.js` – the About / portfolio page
 - `theme.js` – the light/dark toggle shared by both pages

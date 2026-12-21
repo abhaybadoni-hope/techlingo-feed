@@ -19,7 +19,7 @@ try {
   console.error(`Couldn't load the term files: ${e.message}`);
   process.exit(1);
 }
-const { TAGS, POSTS, PATHS, CAREERS } = data;
+const { TAGS, POSTS, PATHS, CAREERS, COMPARISONS } = data;
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VIDEO = /^(?:https:\/\/(?:youtu\.be\/|www\.youtube\.com\/watch\?v=))?[A-Za-z0-9_-]{11}$/;
@@ -152,7 +152,24 @@ for (const [key, career] of Object.entries(CAREERS)) {
   }
 }
 
-// 7. The page must load every term file.
+// 7. Comparisons: two existing, different terms, full rows, a pick for each.
+const compareIds = new Set();
+for (const c of COMPARISONS) {
+  const name = `compare.js: "${c.id}"`;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id || "")) error(`compare.js: id "${c.id}" should be kebab-case.`);
+  if (compareIds.has(c.id)) error(`${name} is listed twice.`);
+  compareIds.add(c.id);
+  for (const side of ["a", "b"]) if (!byId.has(c[side])) error(`${name} compares "${c[side]}", which doesn't exist.`);
+  if (c.a === c.b) error(`${name} compares a term with itself.`);
+  if (!isText(c.summary)) error(`${name} has no summary.`);
+  if (!Array.isArray(c.rows) || c.rows.length < 3) error(`${name} needs at least 3 rows.`);
+  for (const row of c.rows || []) {
+    if (!Array.isArray(row) || row.length !== 3 || !row.every(isText)) error(`${name} has a row that isn't [aspect, a, b].`);
+  }
+  if (!Array.isArray(c.pick) || c.pick.length !== 2 || !c.pick.every(isText)) error(`${name} needs a pick for each side.`);
+}
+
+// 8. The page must load every term file.
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 for (const file of termFiles()) {
   if (!html.includes(`src="${file}"`)) error(`index.html doesn't load ${file}.`);
@@ -164,6 +181,6 @@ const tagCounts = Object.keys(TAGS)
   .join(", ");
 for (const w of warnings) console.warn(`warning: ${w}`);
 for (const e of errors) console.error(`error: ${e}`);
-console.log(`${POSTS.length} terms (${tagCounts}); ${Object.keys(PATHS).length} paths; ${Object.keys(CAREERS).length} careers.`);
+console.log(`${POSTS.length} terms (${tagCounts}); ${Object.keys(PATHS).length} paths; ${Object.keys(CAREERS).length} careers; ${COMPARISONS.length} comparisons.`);
 console.log(errors.length ? `${errors.length} error(s).` : "All checks passed.");
 process.exit(errors.length ? 1 : 0);

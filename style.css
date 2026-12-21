@@ -581,6 +581,32 @@ a { color: inherit; }
 .career-card .path-count { font: 400 0.9rem/1.2 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
 .career-blurb { grid-column: 1 / -1; color: var(--muted); font: 400 0.92rem/1.4 var(--body); }
 .career-card .bar { grid-column: 1 / -1; }
+/* Compare */
+.compare { display: grid; gap: 1rem; }
+.compare-card {
+  padding: 0.4rem 1.1rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.compare-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; line-height: 1.4; }
+.compare-table th, .compare-table td { padding: 0.6rem 0.5rem; text-align: left; vertical-align: top; }
+.compare-table thead th { font: 800 1rem/1.2 var(--display); border-bottom: 2px solid var(--line); }
+.compare-table tbody tr + tr { border-top: 1px solid var(--line); }
+.compare-table tbody th { width: 24%; color: var(--muted); font-weight: 700; }
+.compare-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.compare-pick { padding: 0.7rem 0.85rem; background: var(--paper); border-radius: 4px; }
+.compare-pick h3 { margin: 0 0 0.25rem; font: 800 0.95rem/1.2 var(--display); }
+.compare-pick p { margin: 0; font-size: 0.92rem; }
+@media (max-width: 30rem) {
+  /* On phones each aspect becomes a heading with the two answers under it. */
+  .compare-table thead { display: none; }
+  .compare-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; padding: 0.5rem 0; }
+  .compare-table tbody th { grid-column: 1 / -1; width: auto; padding: 0 0 0.25rem; }
+  .compare-table td { padding: 0; }
+  .compare-table td::before { content: attr(data-side); display: block; font-weight: 800; font-size: 0.82rem; }
+  .compare-picks { grid-template-columns: 1fr; }
+}
 .stage-head { margin: 0.6rem 0.25rem -0.4rem; font: 800 1rem/1.2 var(--display); color: var(--muted); }
 
 .footnote { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--muted); }
