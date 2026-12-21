@@ -40,6 +40,15 @@ Optional:
 
 The checker runs on every pull request ("Check terms" in the Actions tab).
 
+## Search
+
+Type in the search box, or press `/` anywhere to jump to it (Esc clears it). Search looks at each term's name, what its acronym stands for, and its `aliases`, so "k8s" finds Kubernetes and "merge request" finds Pull request. Exact matches come first, then partial ones, then terms that only mention it in their explanation.
+
+- If an acronym means more than one thing, the results start with a list of every meaning.
+- If nothing matches, you get close spellings ("kubernets" → Kubernetes) and a button to explain the word with AI.
+
+The ranking lives in `search.js`.
+
 ## Learning paths
 
 Every topic is also a learning path. Tap a topic circle (or a path in the sidebar on desktop) and its terms show in a suggested order, numbered "1 of 7", "2 of 7" and so on, with a progress bar on top. Press **Mark learned** on a post once you've got it. Your progress is kept in this browser.
@@ -72,6 +81,7 @@ To pin a good video to a term: find it on YouTube, click **Share**, copy the lin
 - `index.html` – page structure
 - `style.css` – look and layout
 - `app.js` – feed (loads 20 posts at a time as you scroll), topic filters, search and saved posts
+- `search.js` – ranks search results, finds acronyms with more than one meaning and close spellings
 - `posts.js` – the terms (and the list of topics, `TAGS`)
 - `terms/` – more terms, one file per batch
 - `scripts/validate.mjs`, `lib/load-terms.js` – the term checker

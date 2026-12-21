@@ -505,6 +505,38 @@ a { color: inherit; }
 
 .footnote { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--muted); }
 
+/* Search results header */
+.search-head { padding: 0 0.25rem; }
+.search-count { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+.meanings {
+  margin-top: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--focus);
+  border-radius: 6px;
+}
+.meanings p { margin: 0 0 0.4rem; font-weight: 700; }
+.meanings ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+.meanings a { color: var(--ink); text-underline-offset: 0.2em; }
+.meaning-tag { color: var(--muted); font-size: 0.85rem; }
+
+.did-you-mean { color: var(--ink); }
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 1em var(--body);
+  color: var(--focus);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.empty .link-button { margin: 0; padding: 0; border: 0; border-radius: 0; }
+.empty-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.empty .empty-actions button { margin-top: 0.25rem; color: var(--ink); }
+
 /* Toast for "Copy link" */
 .toast {
   position: fixed;
@@ -522,6 +554,9 @@ a { color: inherit; }
 @media (max-width: 52rem) {
   .layout { grid-template-columns: minmax(0, 30rem); gap: 1.5rem; }
   .profile { position: static; order: -1; }
+  /* While searching on a phone, results come first instead of the profile. */
+  .searching .profile,
+  .searching .ask { display: none; }
   .profile-card {
     display: grid;
     grid-template-columns: auto 1fr;
