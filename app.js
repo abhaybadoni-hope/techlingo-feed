@@ -270,26 +270,25 @@ ask.addEventListener("submit", async (event) => {
   }
 });
 
-// Light / dark theme. The starting theme is set by the small script in index.html.
-const themeToggle = document.getElementById("theme-toggle");
-function showTheme() {
-  const dark = document.documentElement.dataset.theme === "dark";
-  themeToggle.setAttribute("aria-pressed", String(dark));
-  themeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+// Sidebar profile card, filled from profile.js.
+function renderProfileCard() {
+  document.getElementById("profile-name").textContent = PROFILE.name;
+  document.querySelector(".profile .avatar").textContent = PROFILE.name.charAt(0);
+  document.querySelector(".profile .handle").textContent = `@${PROFILE.handle}`;
+  document.querySelector(".profile .bio").textContent = PROFILE.headline;
+  const links = document.querySelector(".profile .links");
+  links.replaceChildren(
+    ...[{ label: "About me and my projects", url: "about.html" }, ...PROFILE.links].map((link) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.textContent = link.label;
+      li.append(a);
+      return li;
+    })
+  );
 }
-themeToggle.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem("lingo.theme", next);
-  showTheme();
-});
-// Follow the system setting until you pick a theme yourself.
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
-  if (localStorage.getItem("lingo.theme")) return;
-  document.documentElement.dataset.theme = event.matches ? "dark" : "light";
-  showTheme();
-});
-showTheme();
+renderProfileCard();
 
 updateCount();
 persistSaved();

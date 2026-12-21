@@ -26,8 +26,9 @@
     <h1 class="logo"><a href="#">lingo</a></h1>
     <label class="search">
       <span class="visually-hidden">Search terms</span>
-      <input id="search" type="search" placeholder="Search terms, like “token”" autocomplete="off">
+      <input id="search" type="search" placeholder="Search terms" autocomplete="off">
     </label>
+    <a class="nav-link" href="about.html">About</a>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
       <span class="visually-hidden">Dark mode</span>
@@ -51,13 +52,12 @@
 
     <aside class="profile" aria-labelledby="profile-name">
       <div class="profile-card">
-        <div class="avatar" aria-hidden="true">A</div>
-        <h2 id="profile-name">Abhay Badoni</h2>
-        <p class="handle">@abhaybadoni-hope</p>
-        <p class="bio">Student engineer learning in public. I collect the words people in software throw around, and write each one down until I can explain it simply.</p>
+        <div class="avatar" aria-hidden="true"></div>
+        <h2 id="profile-name"></h2>
+        <p class="handle"></p>
+        <p class="bio"></p>
         <p class="stats"><strong id="stat-posts">0</strong> terms <strong id="stat-saved">0</strong> saved</p>
         <ul class="links">
-          <li><a href="https://github.com/abhaybadoni-hope">GitHub</a></li>
         </ul>
       </div>
       <p class="footnote">Built with plain HTML, CSS and JavaScript. New terms are added one commit at a time.</p>
@@ -93,6 +93,8 @@
   </template>
 
   <script src="posts.js"></script>
+  <script src="profile.js"></script>
+  <script src="theme.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

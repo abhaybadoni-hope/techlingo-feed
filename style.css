@@ -460,3 +460,89 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Top-bar links (Feed / About) */
+.top-nav { display: flex; gap: 0.25rem; margin-left: auto; }
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.nav-link:hover, .nav-link[aria-current="page"] { color: var(--ink); background: var(--surface); }
+
+/* About page */
+.about {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+.avatar-lg { width: 5.5rem; height: 5.5rem; font-size: 2.6rem; }
+
+.intro h1 {
+  margin: 1.25rem 0 0;
+  font: 800 clamp(2.6rem, 9vw, 4.25rem)/0.95 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.headline { margin: 0.75rem 0 0; font: 500 1.25rem/1.35 var(--display); color: var(--muted); }
+
+.bio-long { margin-top: 1.5rem; max-width: 62ch; font-size: 1.05rem; }
+.bio-long p { margin: 0 0 0.9rem; }
+
+.link-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+
+.link-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link-row a:hover { border-color: var(--ink); }
+
+.projects { margin-top: 3.5rem; }
+
+.projects h2 { margin: 0 0 1rem; font: 800 1.6rem/1.1 var(--display); letter-spacing: -0.02em; }
+
+.project-list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+
+.project {
+  padding: 1.2rem 1.3rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--tag);
+  border-radius: 6px;
+}
+
+.project-name { margin: 0; font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.02em; }
+.project-desc { margin: 0.5rem 0 0.8rem; max-width: 62ch; }
+
+.project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.project-tags li {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.project-links { display: flex; gap: 1.25rem; margin: 0.9rem 0 0; }
+.project-links a { font-weight: 700; }
+
+@media (max-width: 30rem) {
+  .top-nav .nav-link { padding: 0 0.55rem; }
+  .project { padding: 1rem 1rem 0.95rem; }
+}
