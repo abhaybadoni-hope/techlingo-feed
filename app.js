@@ -1,12 +1,23 @@
 // Lingo feed: renders POSTS from posts.js, with topic filters, search and saved posts.
 
 const SAVED_KEY = "lingo.saved";
+const AI_POSTS_KEY = "lingo.aiPosts";
 
 const state = {
   topic: "all", // "all", "saved", or a key from TAGS
   query: "",
   saved: new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]")),
+  aiPosts: JSON.parse(localStorage.getItem(AI_POSTS_KEY) || "[]"),
 };
+
+// AI-explained posts (kept in this browser) come first, then the curated ones.
+function allPosts() {
+  return [...state.aiPosts, ...POSTS];
+}
+
+function persistAiPosts() {
+  localStorage.setItem(AI_POSTS_KEY, JSON.stringify(state.aiPosts));
+}
 
 const feed = document.getElementById("feed");
 const stories = document.getElementById("stories");
@@ -54,7 +65,7 @@ function matches(post) {
   if (state.topic === "saved" && !state.saved.has(post.id)) return false;
   if (state.topic !== "all" && state.topic !== "saved" && post.tag !== state.topic) return false;
   if (!state.query) return true;
-  const haystack = [post.term, post.full, post.meaning, post.example, TAGS[post.tag].name]
+  const haystack = [post.term, post.full, post.meaning, post.example, (TAGS[post.tag] || TAGS.craft).name]
     .join(" ")
     .toLowerCase();
   return haystack.includes(state.query);
@@ -62,7 +73,7 @@ function matches(post) {
 
 function renderPost(post) {
   const node = template.content.firstElementChild.cloneNode(true);
-  const tag = TAGS[post.tag];
+  const tag = TAGS[post.tag] || TAGS.craft;
 
   node.id = post.id;
   node.style.setProperty("--tag", tag.color);
@@ -104,11 +115,58 @@ function renderPost(post) {
     }
   });
 
+  if (post.ai) {
+    node.querySelector(".ai-badge").hidden = false;
+
+    const copyCode = node.querySelector(".copy-code");
+    copyCode.hidden = false;
+    copyCode.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(postAsCode(post));
+        toast("Copied. Paste it into POSTS in posts.js");
+      } catch {
+        toast("Couldn't copy to the clipboard.");
+      }
+    });
+
+    const remove = node.querySelector(".remove");
+    remove.hidden = false;
+    remove.addEventListener("click", () => {
+      state.aiPosts = state.aiPosts.filter((p) => p.id !== post.id);
+      state.saved.delete(post.id);
+      persistAiPosts();
+      persistSaved();
+      updateCount();
+      renderFeed();
+    });
+  }
+
   return node;
 }
 
+// Turns an AI post into a block you can paste into posts.js and commit.
+function postAsCode(post) {
+  const id = post.term.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const lines = [
+    "  {",
+    `    id: ${JSON.stringify(id)},`,
+    `    term: ${JSON.stringify(post.term)},`,
+    post.full ? `    full: ${JSON.stringify(post.full)},` : null,
+    `    tag: ${JSON.stringify(post.tag)},`,
+    `    era: ${JSON.stringify(post.era)},`,
+    `    meaning:\n      ${JSON.stringify(post.meaning)},`,
+    `    example:\n      ${JSON.stringify(post.example)},`,
+    "  },",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+function updateCount() {
+  document.getElementById("stat-posts").textContent = allPosts().length;
+}
+
 function renderFeed() {
-  const visible = POSTS.filter(matches);
+  const visible = allPosts().filter(matches);
 
   if (visible.length === 0) {
     const empty = document.createElement("div");
@@ -152,7 +210,58 @@ search.addEventListener("input", () => {
   renderFeed();
 });
 
-document.getElementById("stat-posts").textContent = POSTS.length;
+// "Explain a term with AI" box. Talks to the serverless function in api/explain.js.
+const ask = document.getElementById("ask");
+const askInput = document.getElementById("ask-input");
+const askButton = document.getElementById("ask-button");
+const askStatus = document.getElementById("ask-status");
+
+ask.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const term = askInput.value.trim();
+  if (!term) return;
+
+  askButton.disabled = true;
+  askStatus.textContent = `Writing a post about “${term}”…`;
+
+  try {
+    const res = await fetch("/api/explain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ term }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(
+        data.error ||
+          (res.status === 404 || res.status === 405
+            ? "The AI helper only runs on the Vercel site."
+            : "The AI helper didn't answer. Try again.")
+      );
+    }
+
+    state.aiPosts.unshift(data.post);
+    persistAiPosts();
+    updateCount();
+    askInput.value = "";
+    askStatus.textContent = "Added to the top of your feed.";
+    state.topic = "all";
+    state.query = "";
+    search.value = "";
+    renderStories();
+    renderFeed();
+    feed.firstElementChild?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    askStatus.textContent =
+      location.protocol === "file:"
+        ? "The AI helper only runs on the Vercel site, not when you open the file directly."
+        : error.message;
+  } finally {
+    askButton.disabled = false;
+  }
+});
+
+updateCount();
 persistSaved();
 renderStories();
 renderFeed();
