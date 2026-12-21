@@ -565,7 +565,7 @@ a { color: inherit; }
 .meanings p { margin: 0 0 0.4rem; font-weight: 700; }
 .meanings ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
 .meanings a { color: var(--ink); text-underline-offset: 0.2em; }
-.meaning-tag { color: var(--muted); font-size: 0.85rem; }
+.meaning-tag { display: inline-block; color: var(--muted); font-size: 0.85rem; }
 
 .did-you-mean { color: var(--ink); }
 .link-button {
