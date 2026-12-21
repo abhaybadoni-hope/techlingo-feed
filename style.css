@@ -262,8 +262,30 @@ a { color: inherit; }
 
 .era.is-new { border-color: var(--tag); color: var(--tag-text); }
 
+/* Difficulty: filled dots, one for beginner up to three for advanced. */
+.level {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.level::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  height: 0.4rem;
+  margin-right: 0.3rem;
+  vertical-align: 0.08rem;
+  background:
+    radial-gradient(circle, var(--tag) 0 0.17rem, transparent 0.18rem) 0 50% / 0.4rem 0.4rem no-repeat,
+    radial-gradient(circle, var(--lvl2, var(--line)) 0 0.17rem, transparent 0.18rem) 0.35rem 50% / 0.4rem 0.4rem no-repeat,
+    radial-gradient(circle, var(--lvl3, var(--line)) 0 0.17rem, transparent 0.18rem) 0.7rem 50% / 0.4rem 0.4rem no-repeat;
+}
+.level[data-level="intermediate"] { --lvl2: var(--tag); }
+.level[data-level="advanced"] { --lvl2: var(--tag); --lvl3: var(--tag); }
+
 /* "3 of 9" when a topic is open as a learning path */
-.step { color: var(--muted); font-size: 0.85rem; }
+.step { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 .step:not([hidden]) { margin-left: auto; }
 .step:not([hidden]) + .era { margin-left: 0.4rem; }
 .ai-badge:not([hidden]) + .step:not([hidden]) { margin-left: 0.4rem; }
@@ -387,6 +409,29 @@ a { color: inherit; }
 }
 
 .caption { padding: 0.35rem 1.1rem 1.2rem; }
+
+/* "More" panel under a post */
+.more { margin: -0.4rem 1.1rem 1rem; border-top: 1px solid var(--line); }
+.more > summary {
+  padding: 0.6rem 0 0.1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.more > summary:hover, .more[open] > summary { color: var(--ink); }
+.more-body { padding-top: 0.4rem; }
+.more dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; }
+.more dt { color: var(--muted); font-size: 0.88rem; padding-top: 0.08rem; }
+.more dd { margin: 0; max-width: 56ch; }
+.term-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.term-links a { color: var(--ink); text-underline-offset: 0.2em; }
+.term-links a.is-learned::after { content: " ✓"; color: var(--tag-text); text-decoration: none; }
+.interview { margin-top: 0.8rem; padding: 0.7rem 0.9rem; border-left: 3px solid var(--tag); background: var(--paper); border-radius: 0 6px 6px 0; }
+.interview-label { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.interview-q { margin: 0.15rem 0 0.4rem; font-weight: 700; }
+.interview summary { cursor: pointer; color: var(--focus); font-weight: 700; font-size: 0.9rem; }
+.interview details p { margin: 0.4rem 0 0; }
 
 .meaning { margin: 0.3rem 0 0.7rem; max-width: 62ch; }
 
@@ -584,6 +629,12 @@ a { color: inherit; }
   .profile-card { padding: 1rem; }
   .bio { font-size: 0.92rem; }
   .caption { padding: 0.35rem 0.9rem 1rem; }
+  .more { margin: -0.3rem 0.9rem 0.9rem; }
+  /* Narrow screens: difficulty shows as dots only (screen readers still hear the word). */
+  .level { font-size: 0; margin-left: 0.5rem; }
+  .level::before { margin-right: 0; }
+  .more dl { grid-template-columns: 1fr; gap: 0.1rem; }
+  .more dd + dt { margin-top: 0.45rem; }
   .post-actions { gap: 0.1rem; padding: 0.5rem 0.4rem 0; }
   .post-actions button, .post-actions .watch { padding: 0.4rem 0.45rem; font-size: 0.88rem; }
   /* The heart says "save" on its own, which keeps every action on one row. */
