@@ -56,7 +56,15 @@ const PATHS = {
     name: "AI engineering",
     order: [
       "llm", "token", "prompt", "system-prompt", "temperature", "context-window", "hallucination",
-      "transformer", "inference", "embedding", "rag", "fine-tuning", "tool-calling", "agent", "mcp", "evals",
+      "transformer", "inference", "embedding", "rag", "fine-tuning", "tool-calling", "agent",
+      "mcp", "evals", "zero-shot", "few-shot", "chain-of-thought", "jailbreak", "structured-output",
+      "context-engineering", "pretraining", "instruction-tuning", "rlhf", "reward-model", "dpo", "lora",
+      "alignment", "synthetic-data", "scaling-laws", "mixture-of-experts", "multimodal", "vision-language-model", "open-weights",
+      "small-language-model", "reasoning-model", "test-time-compute", "kv-cache", "top-p", "beam-search", "speculative-decoding",
+      "flash-attention", "ttft", "prompt-caching", "local-llm", "chunking", "cosine-similarity", "semantic-search",
+      "hybrid-search", "reranking", "grounding", "react-agent", "multi-agent", "agent-memory", "guardrails",
+      "human-in-the-loop", "llm-as-judge", "benchmark", "computer-use", "langchain", "red-teaming", "deepfake",
+      "text-to-image",
     ],
   },
   web: {
