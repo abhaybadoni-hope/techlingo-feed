@@ -16,6 +16,16 @@ const TAGS = {
 
 const POSTS = [
   {
+    id: "zero-day",
+    term: "Zero-day",
+    tag: "security",
+    era: "classic",
+    meaning:
+      "A previously unknown software vulnerability that is actively exploited by attackers before the vendor knows about it or can release a patch. Because there are zero days of protection, systems are completely exposed until a fix is deployed.",
+    example:
+      "The hackers breached the corporate network by exploiting a zero-day flaw in the company's file-transfer software.",
+  },
+  {
     id: "rag",
     term: "RAG",
     full: "Retrieval-augmented generation",
