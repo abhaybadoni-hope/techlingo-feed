@@ -7,7 +7,7 @@
 //   Leave it out and the post links to a YouTube search for the term.
 
 const TAGS = {
-  ai: { name: "AI & ML", short: "AI", color: "#5B4BDB" },
+  ai: { name: "AI & LLMs", short: "AI", color: "#5B4BDB" },
   web: { name: "Web", short: "Web", color: "#0E7C86" },
   backend: { name: "Backend", short: "API", color: "#B5541B" },
   devops: { name: "DevOps", short: "Ops", color: "#8A6A00" },
@@ -16,6 +16,7 @@ const TAGS = {
   craft: { name: "Craft", short: "Dev", color: "#3D4A63" },
   git: { name: "Git", short: "Git", color: "#2563A8" },
   cs: { name: "CS basics", short: "CS", color: "#A03C9E" },
+  ml: { name: "Machine learning", short: "ML", color: "#1F6F8B" },
 };
 
 const POSTS = [

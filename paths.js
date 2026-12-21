@@ -24,6 +24,19 @@ const PATHS = {
       "socket", "subnet", "routing",
     ],
   },
+  ml: {
+    name: "Machine learning",
+    order: [
+      "machine-learning", "features-labels", "train-test-split", "hyperparameter", "supervised-learning", "unsupervised-learning", "reinforcement-learning", "loss-function",
+      "linear-regression", "logistic-regression", "gradient-descent", "learning-rate", "sgd", "optimizer", "overfitting", "underfitting",
+      "bias-variance", "regularization", "cross-validation", "data-leakage", "confusion-matrix", "precision-recall", "f1-score", "roc-auc",
+      "rmse", "class-imbalance", "feature-engineering", "one-hot-encoding", "feature-scaling", "imputation", "feature-selection", "knn",
+      "naive-bayes", "decision-tree", "bagging", "random-forest", "boosting", "svm", "k-means", "dbscan",
+      "hierarchical-clustering", "gmm", "pca", "lda-linear", "lda-topic", "tsne", "umap", "self-supervised-learning",
+      "mdp", "q-learning", "exploration-exploitation", "explainable-ai", "shap", "lime", "fairness", "heuristic",
+      "a-star", "minimax",
+    ],
+  },
   ai: {
     name: "AI engineering",
     order: [
