@@ -11,6 +11,19 @@ const PATHS = {
       "merge", "merge-conflict", "revert", "stash", "fork", "rebase",
     ],
   },
+  cs: {
+    name: "CS fundamentals",
+    order: [
+      "variable", "scope", "closure", "compiler", "interpreter", "big-o", "space-complexity", "array",
+      "binary-search", "sorting", "pointer", "recursion", "linked-list", "stack", "queue", "hash-table",
+      "tree", "binary-search-tree", "heap", "trie", "graph", "bfs", "dfs", "greedy-algorithm",
+      "dijkstra", "backtracking", "dynamic-programming", "big-theta", "amortized-analysis", "segment-tree", "garbage-collection", "oop",
+      "encapsulation", "abstraction", "inheritance", "polymorphism", "interface", "solid", "process", "thread",
+      "context-switch", "concurrency", "mutex", "semaphore", "deadlock", "virtual-memory", "paging", "schema",
+      "foreign-key", "transaction", "normalization", "ip-address", "port", "tcp", "udp", "osi-model",
+      "socket", "subnet", "routing",
+    ],
+  },
   ai: {
     name: "AI engineering",
     order: [

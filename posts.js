@@ -15,6 +15,7 @@ const TAGS = {
   security: { name: "Security", short: "Sec", color: "#2E6B3F" },
   craft: { name: "Craft", short: "Dev", color: "#3D4A63" },
   git: { name: "Git", short: "Git", color: "#2563A8" },
+  cs: { name: "CS basics", short: "CS", color: "#A03C9E" },
 };
 
 const POSTS = [
