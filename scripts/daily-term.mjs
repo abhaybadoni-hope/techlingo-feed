@@ -1,6 +1,7 @@
 // Adds one new term to posts.js, written by Gemini's free tier.
 // Run by .github/workflows/daily-term.yml once a day; you can also run it yourself:
-//   GEMINI_API_KEY=... node scripts/daily-term.mjs
+//   GEMINI_API_KEY=... YOUTUBE_API_KEY=... node scripts/daily-term.mjs
+// YOUTUBE_API_KEY is optional: without it the post gets a "Find a video" link.
 //
 // It makes at most 2 requests per run (a second try only if the first pick
 // was a duplicate or badly formed), so it stays well inside the free quota.
@@ -8,6 +9,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import { GoogleGenAI } from "@google/genai";
+import { findVideo } from "../lib/find-video.js";
 
 const POSTS_FILE = new URL("../posts.js", import.meta.url);
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -49,6 +51,7 @@ function toCode(post, id) {
     `    era: ${JSON.stringify(post.era)},`,
     `    meaning:\n      ${JSON.stringify(post.meaning.trim())},`,
     `    example:\n      ${JSON.stringify(post.example.trim())},`,
+    post.video ? `    video: ${JSON.stringify(post.video)},` : null,
     "  },",
   ]
     .filter(Boolean)
@@ -115,6 +118,13 @@ era: "new" if the term became common in roughly the last eight years, otherwise 
 
     let id = slug(post.term);
     if (POSTS.some((p) => p.id === id)) id = `${id}-${Date.now()}`;
+
+    // One YouTube search (if YOUTUBE_API_KEY is set) to pin a video to the post.
+    const found = await findVideo(post);
+    if (found) {
+      post.video = found.video;
+      console.log(`Video: ${found.videoTitle} (${found.videoChannel}) ${found.video}`);
+    }
 
     const marker = "const POSTS = [\n";
     if (!source.includes(marker)) throw new Error("Couldn't find the POSTS list in posts.js.");

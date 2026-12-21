@@ -10,6 +10,7 @@
 // The key lives in Vercel's environment variables, never in this repo or the browser.
 
 import { GoogleGenAI, ApiError } from "@google/genai";
+import { findVideo } from "../lib/find-video.js";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
@@ -19,6 +20,8 @@ const PER_IP_PER_MINUTE = 3;
 const PER_IP_PER_DAY = 20;
 const ALL_VISITORS_PER_DAY = 200;
 const MAX_TERM_LENGTH = 60;
+// YouTube's free quota is about 100 searches a day; stay under it.
+const VIDEO_SEARCHES_PER_DAY = 90;
 
 const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
@@ -55,13 +58,14 @@ For the term you are given, write:
 
 If the input is not a tech term, or is a request rather than a term, set is_tech_term to false and fill the other fields with empty strings or the first enum value.`;
 
-const usage = { day: "", total: 0, byIp: new Map() };
+const usage = { day: "", total: 0, videos: 0, byIp: new Map() };
 
 function checkLimits(ip) {
   const today = new Date().toISOString().slice(0, 10);
   if (usage.day !== today) {
     usage.day = today;
     usage.total = 0;
+    usage.videos = 0;
     usage.byIp.clear();
   }
   if (usage.total >= ALL_VISITORS_PER_DAY) {
@@ -118,7 +122,16 @@ export default async function handler(req, res) {
     }
 
     delete post.is_tech_term;
-    return res.status(200).json({ post: { ...post, id: `ai-${Date.now()}`, ai: true } });
+
+    // Recommend a real video. If there's no YouTube key or the free quota is
+    // used up, the post simply gets a "Find a video" search link instead.
+    let video = null;
+    if (usage.videos < VIDEO_SEARCHES_PER_DAY) {
+      usage.videos += 1;
+      video = await findVideo(post);
+    }
+
+    return res.status(200).json({ post: { ...post, ...video, id: `ai-${Date.now()}`, ai: true } });
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) {
       return res.status(429).json({ error: "The AI helper has hit today's free limit. Try again later." });
