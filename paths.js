@@ -37,6 +37,21 @@ const PATHS = {
       "a-star", "minimax",
     ],
   },
+  dl: {
+    name: "Deep learning",
+    order: [
+      "neural-network", "perceptron", "weights-biases", "activation-function", "softmax",
+      "forward-propagation", "backpropagation", "epoch", "dropout", "batch-normalization",
+      "vanishing-gradient", "cnn", "convolution", "pooling", "receptive-field",
+      "rnn", "lstm", "gru", "seq2seq", "attention",
+      "self-attention", "multi-head-attention", "positional-encoding", "encoder-decoder", "autoencoder",
+      "vae", "gan", "diffusion-model", "latent-space", "object-detection",
+      "yolo", "iou", "nms", "map-metric", "image-segmentation",
+      "stemming-lemmatization", "word2vec", "bert", "transfer-learning", "knowledge-distillation",
+      "pruning", "quantization", "pytorch", "tensorflow", "jax",
+      "gpu", "cuda", "onnx",
+    ],
+  },
   ai: {
     name: "AI engineering",
     order: [

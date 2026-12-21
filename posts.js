@@ -17,6 +17,7 @@ const TAGS = {
   git: { name: "Git", short: "Git", color: "#2563A8" },
   cs: { name: "CS basics", short: "CS", color: "#A03C9E" },
   ml: { name: "Machine learning", short: "ML", color: "#1F6F8B" },
+  dl: { name: "Deep learning", short: "DL", color: "#B4532A" },
 };
 
 const POSTS = [
@@ -654,7 +655,7 @@ const POSTS = [
       "The T in GPT stands for Transformer.",
     video: "https://youtu.be/ZXiruGOCn9s",
     difficulty: "advanced",
-    aliases: ["transformers", "attention", "self-attention"],
+    aliases: ["transformers"],
     prereqs: ["llm"],
     related: ["token", "embedding"],
   },
