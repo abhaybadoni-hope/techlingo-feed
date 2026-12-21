@@ -262,6 +262,12 @@ a { color: inherit; }
 
 .era.is-new { border-color: var(--tag); color: var(--tag-text); }
 
+/* "3 of 9" when a topic is open as a learning path */
+.step { color: var(--muted); font-size: 0.85rem; }
+.step:not([hidden]) { margin-left: auto; }
+.step:not([hidden]) + .era { margin-left: 0.4rem; }
+.ai-badge:not([hidden]) + .step:not([hidden]) { margin-left: 0.4rem; }
+
 /* The square "photo": the term itself, set large */
 /* Compact title: the term in large type with a stripe in the topic colour. */
 .plate {
@@ -324,6 +330,26 @@ a { color: inherit; }
   width: 1.1rem; height: 1.1rem;
   fill: currentColor;
 }
+
+.share svg {
+  width: 1.3rem; height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.learned svg {
+  width: 1.35rem; height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.learned[aria-pressed="true"] { color: var(--tag-text); }
+.learned[aria-pressed="true"] svg { stroke: var(--tag); stroke-width: 3; }
 
 .post-actions button:hover,
 .post-actions .watch:hover { background: var(--paper); }
@@ -426,6 +452,57 @@ a { color: inherit; }
 .links { margin: 0; padding: 0; list-style: none; }
 .links a { font-weight: 700; }
 
+/* Progress bars shared by the path list and the path header */
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--tag) var(--done, 0%), var(--line) 0);
+}
+
+.paths-card {
+  margin-top: 1rem;
+  padding: 1.1rem 1.25rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.paths-card h2 { margin: 0 0 0.5rem; font: 800 1.05rem/1.2 var(--display); }
+
+.path-list { margin: 0; padding: 0; list-style: none; }
+
+.path-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 0.3rem;
+  width: 100%;
+  padding: 0.5rem 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: 700 0.92rem/1.2 var(--body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.path-link:hover { background: var(--paper); }
+.path-link[aria-pressed="true"] { background: var(--paper); }
+.path-count { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.path-link .bar { grid-column: 1 / -1; }
+
+.path-head {
+  padding: 0.9rem 1.1rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--tag);
+  border-radius: 6px;
+}
+
+.path-head h2 { margin: 0; font: 800 1.35rem/1.2 var(--display); }
+.path-progress { margin: 0.25rem 0 0.6rem; color: var(--muted); font-size: 0.92rem; }
+
 .footnote { margin: 1rem 0.25rem; font-size: 0.85rem; color: var(--muted); }
 
 /* Toast for "Copy link" */
@@ -455,6 +532,8 @@ a { color: inherit; }
   .profile h2 { margin: 0.4rem 0 0; }
   .bio, .stats, .links { grid-column: 1 / -1; }
   .footnote { display: none; }
+  /* On narrow screens the topic circles open paths, so skip the list. */
+  .paths-card { display: none; }
 }
 
 /* Phones */
@@ -470,6 +549,10 @@ a { color: inherit; }
   .profile-card { padding: 1rem; }
   .bio { font-size: 0.92rem; }
   .caption { padding: 0.35rem 0.9rem 1rem; }
+  .post-actions { gap: 0.1rem; padding: 0.5rem 0.4rem 0; }
+  .post-actions button, .post-actions .watch { padding: 0.4rem 0.45rem; font-size: 0.88rem; }
+  /* The heart says "save" on its own, which keeps every action on one row. */
+  .save-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ask-row { flex-direction: column; }
   .ask button { min-height: 2.75rem; }
   .toast { bottom: max(1.5rem, env(safe-area-inset-bottom)); max-width: calc(100% - 2rem); text-align: center; }

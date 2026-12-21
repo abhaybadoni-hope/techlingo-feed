@@ -56,10 +56,14 @@
         <h2 id="profile-name"></h2>
         <p class="handle"></p>
         <p class="bio"></p>
-        <p class="stats"><strong id="stat-posts">0</strong> terms <strong id="stat-saved">0</strong> saved</p>
+        <p class="stats"><strong id="stat-posts">0</strong> terms <strong id="stat-learned">0</strong> learned <strong id="stat-saved">0</strong> saved</p>
         <ul class="links">
         </ul>
       </div>
+      <section class="paths-card" aria-labelledby="paths-title">
+        <h2 id="paths-title">Learning paths</h2>
+        <ul class="path-list" id="path-list"></ul>
+      </section>
       <p class="footnote">Built with plain HTML, CSS and JavaScript. New terms are added one commit at a time.</p>
     </aside>
   </div>
@@ -70,6 +74,7 @@
         <span class="dot" aria-hidden="true"></span>
         <span class="post-tag"></span>
         <span class="ai-badge" hidden>AI draft</span>
+        <span class="step" hidden></span>
         <span class="era"></span>
       </header>
       <div class="plate">
@@ -81,7 +86,14 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>
           <span class="save-label">Save</span>
         </button>
-        <button class="share" type="button">Copy link</button>
+        <button class="learned" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>
+          <span class="learned-label">Mark learned</span>
+        </button>
+        <button class="share" type="button" title="Copy link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+          <span class="visually-hidden">Copy link</span>
+        </button>
         <a class="watch" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
           <span class="watch-label">Find a video</span>
@@ -98,6 +110,7 @@
   </template>
 
   <script src="posts.js"></script>
+  <script src="paths.js"></script>
   <script src="profile.js"></script>
   <script src="theme.js"></script>
   <script src="app.js"></script>

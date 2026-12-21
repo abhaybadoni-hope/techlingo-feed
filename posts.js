@@ -14,6 +14,7 @@ const TAGS = {
   data: { name: "Data", short: "DB", color: "#B83A64" },
   security: { name: "Security", short: "Sec", color: "#2E6B3F" },
   craft: { name: "Craft", short: "Dev", color: "#3D4A63" },
+  git: { name: "Git", short: "Git", color: "#2563A8" },
 };
 
 const POSTS = [
@@ -289,5 +290,83 @@ const POSTS = [
       "The future cost of taking a shortcut today. Like money debt, it is fine in small amounts and painful when it piles up.",
     example: "Copy-pasting the same code into five places because there was no time to share it.",
     video: "https://youtu.be/qGcm6GVyDNw",
+  },
+  {
+    id: "commit",
+    term: "Commit",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "A saved snapshot of your project at one moment, with a short message saying what changed. Git keeps every commit, so you can look back at, compare or return to any of them.",
+    example:
+      "git commit -m \"Fix the login button\" saves your staged changes as one snapshot with that message.",
+    video: "https://youtu.be/hwP7WQkmECE",
+  },
+  {
+    id: "branch",
+    term: "Branch",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "A separate line of work inside the same repository. You make changes on a branch without touching main, and join them back in once they're ready.",
+    example:
+      "The video button was built on a branch called feature/videos, so the live site on main stayed untouched until it was finished.",
+    video: "https://youtu.be/QV0kVNvkMxc",
+  },
+  {
+    id: "gitignore",
+    term: ".gitignore",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "A file that lists things Git should never track, such as secrets, build output or editor settings. Anything matching a line in it stays out of your commits.",
+    example:
+      "A line that says .env keeps the file holding your API keys off GitHub.",
+    video: "https://youtu.be/ErJyWO8TGoM",
+  },
+  {
+    id: "pull-request",
+    term: "Pull request",
+    full: "PR",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "A request to merge one branch into another, shown as a page where people can read the changes, comment and approve before anything is merged.",
+    example:
+      "A PR from feature/videos into main shows every changed line; pressing Merge puts the change on the live site.",
+    video: "https://youtu.be/For9VtrQx58",
+  },
+  {
+    id: "merge-conflict",
+    term: "Merge conflict",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "What happens when two branches changed the same lines in different ways, so Git can't tell which version to keep. You choose the right version by hand, then commit.",
+    example:
+      "You and a friend both edit line 3 of index.html; Git marks both versions between <<<<<<< and >>>>>>> for you to pick from.",
+    video: "https://youtu.be/DloR0BOGNU0",
+  },
+  {
+    id: "revert",
+    term: "Revert",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "Undoing a commit by adding a new commit that does the exact opposite. The history stays intact, which makes it the safe way to undo something you've already pushed.",
+    example:
+      "git revert a1b2c3d creates a new commit that takes back whatever a1b2c3d changed.",
+    video: "https://youtu.be/GytsxgB4-HU",
+  },
+  {
+    id: "fork",
+    term: "Fork",
+    tag: "git",
+    era: "classic",
+    meaning:
+      "Your own copy of someone else's repository on GitHub. You can change your copy freely, and send changes back to the original with a pull request.",
+    example:
+      "To fix a typo in an open-source project you don't own, you fork it, fix it in your copy, and open a PR to the original.",
+    video: "https://youtu.be/VbfvQzCoiQc",
   },
 ];

@@ -25,7 +25,7 @@ const VIDEO_SEARCHES_PER_DAY = 90;
 
 const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
-const TAG_KEYS = ["ai", "web", "backend", "devops", "data", "security", "craft"];
+const TAG_KEYS = ["ai", "web", "backend", "devops", "data", "security", "craft", "git"];
 
 const POST_SCHEMA = {
   type: "object",
@@ -54,7 +54,7 @@ For the term you are given, write:
 - meaning: two or three short sentences in plain words. Assume the reader knows basic programming but not this term. No jargon without explaining it.
 - example: one short, concrete, everyday example of the term in use.
 - era: "new" if the term became common in roughly the last eight years, otherwise "classic".
-- tag: the closest topic. ai = AI and machine learning, web = browsers and frontend, backend = servers and APIs, devops = deployment and infrastructure, data = databases and data engineering, security = security, craft = working practices and developer culture.
+- tag: the closest topic. ai = AI and machine learning, web = browsers and frontend, backend = servers and APIs, devops = deployment and infrastructure, data = databases and data engineering, security = security, craft = working practices and developer culture, git = Git, GitHub and version control.
 
 If the input is not a tech term, or is a request rather than a term, set is_tech_term to false and fill the other fields with empty strings or the first enum value.`;
 
