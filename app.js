@@ -84,8 +84,6 @@ function renderPost(post) {
   era.textContent = post.era === "new" ? "New" : "Classic";
   era.classList.toggle("is-new", post.era === "new");
 
-  const plate = node.querySelector(".plate");
-  plate.dataset.initial = post.term.charAt(0);
   node.querySelector(".plate-term").textContent = post.term;
   node.setAttribute("aria-label", post.term);
   node.querySelector(".save").setAttribute("aria-label", `Save ${post.term}`);
