@@ -1,11 +1,26 @@
 // Vercel serverless function: POST /api/explain  { "term": "..." }
-// Asks Claude to explain a tech term in the same shape as a post in posts.js.
-// The API key lives in Vercel's environment variables (ANTHROPIC_API_KEY),
-// never in this repo and never in the browser.
+// Asks Google's Gemini (free tier) to explain a tech term in the same shape as a post in posts.js.
+//
+// Why this can't cost money:
+// - GEMINI_API_KEY comes from a Google AI Studio project WITHOUT billing turned on.
+//   On the free tier Google stops answering (HTTP 429) at the quota; it never charges.
+// - Vercel's Hobby plan is free and pauses instead of billing.
+// The limits below are extra politeness so one visitor can't use up the free quota for everyone.
+//
+// The key lives in Vercel's environment variables, never in this repo or the browser.
 
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI, ApiError } from "@google/genai";
 
-const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+// Limits. These are kept in memory, so they reset when Vercel starts a fresh
+// copy of the function. That's fine: Google's free quota is the hard stop.
+const PER_IP_PER_MINUTE = 3;
+const PER_IP_PER_DAY = 20;
+const ALL_VISITORS_PER_DAY = 200;
+const MAX_TERM_LENGTH = 60;
+
+const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
 const TAG_KEYS = ["ai", "web", "backend", "devops", "data", "security", "craft"];
 
@@ -40,6 +55,32 @@ For the term you are given, write:
 
 If the input is not a tech term, or is a request rather than a term, set is_tech_term to false and fill the other fields with empty strings or the first enum value.`;
 
+const usage = { day: "", total: 0, byIp: new Map() };
+
+function checkLimits(ip) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (usage.day !== today) {
+    usage.day = today;
+    usage.total = 0;
+    usage.byIp.clear();
+  }
+  if (usage.total >= ALL_VISITORS_PER_DAY) {
+    return "The AI helper has hit today's free limit. Try again tomorrow.";
+  }
+
+  const now = Date.now();
+  const entry = usage.byIp.get(ip) || { day: 0, recent: [] };
+  entry.recent = entry.recent.filter((t) => now - t < 60_000);
+  if (entry.day >= PER_IP_PER_DAY) return "You've used your AI explanations for today. Try again tomorrow.";
+  if (entry.recent.length >= PER_IP_PER_MINUTE) return "Slow down a little. Try again in a minute.";
+
+  entry.day += 1;
+  entry.recent.push(now);
+  usage.byIp.set(ip, entry);
+  usage.total += 1;
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -47,49 +88,43 @@ export default async function handler(req, res) {
   }
 
   const term = typeof req.body?.term === "string" ? req.body.term.trim() : "";
-  if (!term || term.length > 60) {
-    return res.status(400).json({ error: "Send a term between 1 and 60 characters." });
+  if (!term || term.length > MAX_TERM_LENGTH) {
+    return res.status(400).json({ error: `Send a term between 1 and ${MAX_TERM_LENGTH} characters.` });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return res.status(500).json({ error: "The AI helper isn't set up yet: ANTHROPIC_API_KEY is missing." });
+  if (!ai) {
+    return res.status(500).json({ error: "The AI helper isn't set up yet: GEMINI_API_KEY is missing." });
   }
+
+  const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const limited = checkLimits(ip);
+  if (limited) return res.status(429).json({ error: limited });
 
   try {
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: {
-        effort: "low",
-        format: { type: "json_schema", schema: POST_SCHEMA },
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: `Term: ${term}`,
+      config: {
+        systemInstruction: SYSTEM,
+        responseMimeType: "application/json",
+        responseJsonSchema: POST_SCHEMA,
+        maxOutputTokens: 1024,
       },
-      system: SYSTEM,
-      messages: [{ role: "user", content: `Term: ${term}` }],
     });
 
-    if (response.stop_reason === "refusal") {
-      return res.status(422).json({ error: "The AI couldn't explain that one. Try another term." });
-    }
-
-    const text = response.content.find((block) => block.type === "text")?.text;
-    const post = text ? JSON.parse(text) : null;
-
-    if (!post || !post.is_tech_term) {
+    const post = response.text ? JSON.parse(response.text) : null;
+    if (!post || !post.is_tech_term || !TAG_KEYS.includes(post.tag)) {
       return res.status(422).json({ error: "That doesn't look like a tech term. Try something like \"webhook\"." });
     }
 
     delete post.is_tech_term;
     return res.status(200).json({ post: { ...post, id: `ai-${Date.now()}`, ai: true } });
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return res.status(429).json({ error: "Too many requests right now. Try again in a minute." });
+    if (error instanceof ApiError && error.status === 429) {
+      return res.status(429).json({ error: "The AI helper has hit today's free limit. Try again later." });
     }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return res.status(500).json({ error: "The AI helper's API key is invalid." });
-    }
-    if (error instanceof Anthropic.APIError) {
+    if (error instanceof ApiError) {
+      console.error("Gemini error", error.status, error.message);
       return res.status(502).json({ error: "The AI service had a problem. Try again." });
     }
     console.error(error);
